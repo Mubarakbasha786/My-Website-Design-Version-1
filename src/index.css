@@ -1,0 +1,1796 @@
+@import "tailwindcss";
+
+:root {
+  /* International Zoho Development Agency Palette */
+  --navy-950: #070c17;
+  --navy-900: #0b1221;
+  --navy-800: #131c31;
+  --bg-main: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-tint: #f4f6fb;
+  --primary: #0b1221;
+  --primary-hover: #17233b;
+  --electric: #2563eb;
+  --electric-bright: #60a5fa;
+  --violet: #7c3aed;
+  --violet-soft: #a78bfa;
+  --text-main: #0b1221;
+  --text-muted: #475569;
+  --text-on-dark: #f8fafc;
+  --text-on-dark-muted: #cbd5e1;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --danger: #b42318;
+
+  /* Motion & Layered Elevation */
+  --ease-agency: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card-hover: 0 18px 38px -18px rgba(11, 18, 33, 0.14),
+    0 2px 6px rgba(11, 18, 33, 0.04);
+  --shadow-stack: 0 -22px 48px -24px rgba(7, 12, 23, 0.2);
+}
+
+@theme {
+  --color-navy-950: #070c17;
+  --color-navy-900: #0b1221;
+  --color-navy-800: #131c31;
+  --color-canvas: #ffffff;
+  --color-tint: #f4f6fb;
+  --color-electric: #2563eb;
+  --color-violet: #7c3aed;
+  --color-ink: #0b1221;
+  --color-muted: #475569;
+  --color-line: #e2e8f0;
+
+  --font-display: "Outfit", "Figtree", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 84px;
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--navy-900);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--navy-900);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--electric);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* ---------- Adaptive Frosted Glass Header ---------- */
+@keyframes headerFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mobileNavEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.site-header {
+  background-color: rgba(11, 18, 33, 0.78);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: headerFadeIn 0.36s var(--ease-agency) both;
+  transition: background-color 0.28s var(--ease-agency),
+    border-color 0.28s var(--ease-agency),
+    box-shadow 0.28s var(--ease-agency),
+    color 0.28s var(--ease-agency);
+}
+
+.mobile-nav-open {
+  animation: mobileNavEnter 0.22s var(--ease-agency) both;
+}
+
+.site-header.is-light {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-bottom-color: rgba(226, 232, 240, 0.95);
+  box-shadow: 0 8px 28px -18px rgba(11, 18, 33, 0.16);
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.65);
+  transition: transform 0.22s var(--ease-agency), box-shadow 0.22s var(--ease-agency);
+}
+
+.brand-link:hover .brand-badge {
+  transform: scale(1.06);
+  box-shadow: 0 8px 22px -6px rgba(124, 58, 237, 0.65);
+}
+
+/* Animated left-to-right gradient underline on nav links */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s var(--ease-agency);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 1023px) {
+  .nav-link-underline::after {
+    display: none;
+  }
+}
+
+/* ---------- Stacked Section Layering ---------- */
+.stack-section {
+  position: relative;
+  overflow-x: clip;
+  will-change: transform;
+}
+
+.stack-section--raised {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  margin-top: -20px;
+  box-shadow: var(--shadow-stack);
+}
+
+@media (min-width: 768px) {
+  .stack-section--raised {
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    margin-top: -28px;
+  }
+}
+
+.stack-inner {
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+/* Ensure bottom padding clears overlap from the next stacked section */
+.stack-section:not(:last-of-type) {
+  padding-bottom: calc(76px + 28px);
+}
+
+@media (min-width: 1024px) {
+  .stack-section:not(:last-of-type) {
+    padding-bottom: calc(108px + 32px);
+  }
+}
+
+.stack-section--hero {
+  padding-bottom: calc(88px + 28px);
+}
+
+@media (min-width: 1024px) {
+  .stack-section--hero {
+    padding-bottom: calc(120px + 36px);
+  }
+}
+
+/* ---------- Ambient Lighting Orbs (Hero & Mid/End Dark Sections) ---------- */
+@keyframes ambientFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(20px, -16px, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+.ambient-orb {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: ambientFloat 8s ease-in-out infinite;
+}
+
+.ambient-orb--blue {
+  background: radial-gradient(
+    circle,
+    rgba(37, 99, 235, 0.28) 0%,
+    rgba(37, 99, 235, 0.08) 45%,
+    rgba(11, 18, 33, 0) 74%
+  );
+}
+
+.ambient-orb--violet {
+  background: radial-gradient(
+    circle,
+    rgba(124, 58, 237, 0.24) 0%,
+    rgba(124, 58, 237, 0.07) 45%,
+    rgba(11, 18, 33, 0) 74%
+  );
+  animation-delay: -4s;
+}
+
+/* Subtle architectural grid texture on dark agency sections */
+.dark-grid-surface {
+  background-image: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* ---------- Hero Entrance & Subtle 3D Floating Dashboard Panel ---------- */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes float3D {
+  0%,
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+  }
+  33% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, -7px, 0) rotateX(1.3deg) rotateY(-1.5deg);
+  }
+  66% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, -3px, 0) rotateX(-1deg) rotateY(1.3deg);
+  }
+}
+
+.hero-stagger {
+  opacity: 0;
+  animation: heroFadeUp 0.48s var(--ease-agency) both;
+}
+
+.hero-stagger-1 {
+  animation-delay: 0s;
+}
+.hero-stagger-2 {
+  animation-delay: 0.07s;
+}
+.hero-stagger-3 {
+  animation-delay: 0.14s;
+}
+.hero-stagger-4 {
+  animation-delay: 0.21s;
+}
+.hero-stagger-5 {
+  animation-delay: 0.28s;
+}
+
+.hero-stagger-card {
+  animation-delay: 0.14s;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .hero-stagger-card {
+    animation: heroFadeUp 0.54s var(--ease-agency) 0.14s both,
+      float3D 6.5s ease-in-out 0.72s infinite;
+    will-change: transform, opacity;
+  }
+
+  .hero-stagger-card > div {
+    transform: perspective(1200px) rotateX(var(--tilt-y, 0deg))
+      rotateY(var(--tilt-x, 0deg))
+      translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0);
+    transition: transform 0.32s var(--ease-agency),
+      box-shadow 0.32s var(--ease-agency);
+    will-change: transform;
+  }
+}
+
+/* ---------- Agency Buttons ---------- */
+.btn-accent-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 26px -10px rgba(37, 99, 235, 0.55);
+  transition: transform 0.22s var(--ease-agency),
+    box-shadow 0.22s var(--ease-agency),
+    filter 0.22s var(--ease-agency);
+}
+
+.btn-accent-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 48%,
+    transparent 76%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.52s var(--ease-agency);
+  pointer-events: none;
+}
+
+.btn-accent-primary svg {
+  transition: transform 0.22s var(--ease-agency);
+}
+
+.btn-accent-primary:hover {
+  transform: translateY(-2px) scale(1.015);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 30px -10px rgba(124, 58, 237, 0.5);
+}
+
+.btn-accent-primary:hover::before {
+  transform: translateX(120%);
+}
+
+.btn-accent-primary:hover svg {
+  transform: translateX(3px);
+}
+
+.btn-accent-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-navy-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary);
+  box-shadow: 0 8px 20px -10px rgba(11, 18, 33, 0.45);
+  transition: background-color 0.22s var(--ease-agency),
+    border-color 0.22s var(--ease-agency),
+    transform 0.22s var(--ease-agency),
+    box-shadow 0.22s var(--ease-agency);
+}
+
+.btn-navy-primary svg {
+  transition: transform 0.22s var(--ease-agency);
+}
+
+.btn-navy-primary:hover {
+  background: linear-gradient(135deg, #0b1221 0%, #1e3a8a 100%);
+  border-color: #1e3a8a;
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 12px 26px -10px rgba(37, 99, 235, 0.4);
+}
+
+.btn-navy-primary:hover svg {
+  transform: translateX(3px);
+}
+
+.btn-navy-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-navy-secondary {
+  background-color: #ffffff;
+  color: var(--primary);
+  border: 1px solid var(--border-strong);
+  transition: background-color 0.22s var(--ease-agency),
+    border-color 0.22s var(--ease-agency),
+    color 0.22s var(--ease-agency),
+    transform 0.22s var(--ease-agency),
+    box-shadow 0.22s var(--ease-agency);
+}
+
+.btn-navy-secondary svg {
+  transition: transform 0.22s var(--ease-agency);
+}
+
+.btn-navy-secondary:hover {
+  background-color: var(--bg-tint);
+  border-color: var(--electric);
+  color: var(--electric);
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.2);
+}
+
+.btn-navy-secondary:hover svg {
+  transform: translateX(2px);
+}
+
+.btn-navy-secondary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.btn-glass-dark {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.22s var(--ease-agency),
+    border-color 0.22s var(--ease-agency),
+    transform 0.22s var(--ease-agency);
+}
+
+.btn-glass-dark:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(96, 165, 250, 0.6);
+  transform: translateY(-2px) scale(1.015);
+}
+
+.btn-glass-dark:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* ---------- Refined Cards & Glass Surfaces ---------- */
+.agency-card {
+  position: relative;
+  transition: border-color 0.24s var(--ease-agency),
+    transform 0.26s var(--ease-agency),
+    box-shadow 0.26s var(--ease-agency);
+}
+
+.agency-card:hover {
+  border-color: rgba(37, 99, 235, 0.35);
+  transform: translateY(-4px) scale(1.008);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.agency-card > span:first-child {
+  transition: transform 0.24s var(--ease-agency),
+    border-color 0.24s var(--ease-agency),
+    background-color 0.24s var(--ease-agency);
+}
+
+.agency-card:hover > span:first-child {
+  transform: translateY(-1px) scale(1.06);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.agency-card-dark {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.24s var(--ease-agency),
+    border-color 0.24s var(--ease-agency),
+    transform 0.26s var(--ease-agency),
+    box-shadow 0.26s var(--ease-agency);
+}
+
+.agency-card-dark:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(96, 165, 250, 0.45);
+  transform: translateY(-3px) scale(1.008);
+  box-shadow: 0 18px 36px -18px rgba(37, 99, 235, 0.32);
+}
+
+.feature-gradient-frame {
+  position: relative;
+  border: 1px solid transparent;
+  background: linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, #2563eb, #7c3aed 65%, #cbd5e1) border-box;
+  box-shadow: 0 22px 48px -28px rgba(37, 99, 235, 0.22);
+}
+
+.step-card-dark {
+  position: relative;
+  transition: transform 0.28s var(--ease-agency);
+}
+
+.step-card-dark::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.42s var(--ease-agency);
+}
+
+.step-card-dark:hover,
+.step-card-dark:focus-within {
+  transform: translateY(-3px);
+}
+
+.step-card-dark:hover::before,
+.step-card-dark:focus-within::before {
+  transform: scaleX(1);
+}
+
+.gradient-text {
+  background: linear-gradient(95deg, #60a5fa 0%, #818cf8 55%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-text-light {
+  background: linear-gradient(95deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Staggered Card Reveal (560ms, fade + upward + scale) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px) scale(0.975);
+  transition: opacity 0.56s var(--ease-agency),
+    transform 0.56s var(--ease-agency);
+  will-change: transform, opacity;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.reveal.is-visible.agency-card:hover {
+  transform: translateY(-4px) scale(1.008);
+  transition: border-color 0.24s var(--ease-agency),
+    transform 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+}
+
+.reveal.is-visible.agency-card-dark:hover {
+  transform: translateY(-3px) scale(1.008);
+  transition: background-color 0.24s var(--ease-agency),
+    border-color 0.24s var(--ease-agency),
+    transform 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+}
+
+.reveal.is-visible.step-card-dark:hover,
+.reveal.is-visible.step-card-dark:focus-within {
+  transform: translateY(-3px);
+  transition: transform 0.26s var(--ease-agency);
+}
+
+/* ---------- Accordions ---------- */
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.accordion-panel-enter {
+  animation: panelReveal 0.28s var(--ease-agency) both;
+}
+
+.accordion-toggle-icon {
+  transition: transform 0.28s var(--ease-agency),
+    background 0.22s var(--ease-agency),
+    border-color 0.22s var(--ease-agency),
+    color 0.22s var(--ease-agency);
+}
+
+.accordion-toggle-icon.is-open {
+  transform: rotate(180deg);
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* Footer link nudge */
+footer a,
+footer button {
+  transition: color 0.2s var(--ease-agency), transform 0.2s var(--ease-agency);
+}
+
+footer nav a:hover,
+footer ul button:hover {
+  transform: translateX(2px);
+}
+
+/* ---------- Dark Glass Deluge Syntax Colors ---------- */
+.deluge-com {
+  color: #94a3b8;
+}
+
+.deluge-key {
+  color: #c084fc;
+  font-weight: 500;
+}
+
+.deluge-str {
+  color: #60a5fa;
+}
+
+/* ---------- Select Chevron ---------- */
+.select-chevron {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #475569 50%),
+    linear-gradient(135deg, #475569 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* ---------- Floating Quick-Contact Pill & Menu ---------- */
+.quick-contact-root {
+  transition: opacity 0.24s var(--ease-agency), transform 0.24s var(--ease-agency);
+}
+
+.quick-contact-root.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.quick-contact-trigger {
+  transition: transform 0.22s var(--ease-agency),
+    background-color 0.22s var(--ease-agency),
+    border-color 0.22s var(--ease-agency),
+    box-shadow 0.22s var(--ease-agency);
+}
+
+.quick-contact-trigger:hover {
+  transform: translateY(-2px);
+  background-color: #16233d;
+  border-color: rgba(96, 165, 250, 0.45);
+  box-shadow: 0 16px 32px -10px rgba(37, 99, 235, 0.42);
+}
+
+.quick-contact-trigger.is-open {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  border-color: transparent;
+}
+
+@keyframes quickMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.quick-contact-menu {
+  transform-origin: bottom right;
+  animation: quickMenuIn 0.2s var(--ease-agency) both;
+}
+
+/* ---------- Contextual Inline Section Links ---------- */
+.inline-cta-link {
+  transition: color 0.2s var(--ease-agency);
+}
+
+.inline-cta-arrow {
+  transition: transform 0.22s var(--ease-agency);
+}
+
+.inline-cta-link:hover .inline-cta-arrow,
+.inline-cta-link:focus-visible .inline-cta-arrow {
+  transform: translateX(4px);
+}
+
+/* ---------- Service Card Blueprint Icon & Detail Modal ---------- */
+.service-blueprint-btn {
+  opacity: 0.58;
+  transition: opacity 0.22s var(--ease-agency),
+    color 0.2s var(--ease-agency),
+    border-color 0.2s var(--ease-agency),
+    background-color 0.2s var(--ease-agency),
+    transform 0.2s var(--ease-agency);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-blueprint-btn {
+    opacity: 0;
+  }
+
+  .group\/card:hover .service-blueprint-btn,
+  .group\/card:focus-within .service-blueprint-btn,
+  .service-blueprint-btn:focus-visible {
+    opacity: 1;
+  }
+}
+
+.service-blueprint-btn:hover,
+.service-blueprint-btn:focus-visible {
+  opacity: 1;
+  color: #2563eb;
+  border-color: rgba(37, 99, 235, 0.55);
+  background-color: #f4f6fb;
+  transform: translateY(-1px);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.service-modal-backdrop {
+  animation: modalFadeIn 0.2s var(--ease-agency) both;
+}
+
+.service-modal-panel {
+  animation: modalRiseIn 0.26s var(--ease-agency) both;
+}
+
+/* ---------- Scoped "Why work with me" Animation Layer ---------- */
+@keyframes whyCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.why-reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.98);
+  will-change: transform, opacity;
+}
+
+.why-reveal.is-why-visible {
+  animation: whyCardEnter 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.why-reveal.is-why-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, var(--why-depth-y, 0px), 0);
+  will-change: auto;
+}
+
+.why-cards-grid {
+  perspective: 850px;
+}
+
+.why-card {
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.94);
+  transform-style: preserve-3d;
+  transition: border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+  will-change: transform, opacity;
+}
+
+.why-card.is-why-visible {
+  animation: whyCardEnter 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.why-card.is-why-settled {
+  animation: none;
+  opacity: 1;
+  /* Zero transform transition during scroll so 2–6px rAF depth tracks cleanly at 60fps */
+  transform: translate3d(0, var(--why-depth-y, 0px), 0) scale(1);
+  will-change: auto;
+}
+
+/* Subtle cursor-tracked spotlight without altering card background or border */
+.why-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    230px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(37, 99, 235, 0.14),
+    rgba(124, 58, 237, 0.045) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.24s var(--ease-agency);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .why-card.is-why-settled:hover,
+  .why-card.is-why-settled:focus-within {
+    transform: translate3d(0, calc(var(--why-depth-y, 0px) - 5px), 0)
+      rotateX(var(--why-tilt-x, 0deg))
+      rotateY(var(--why-tilt-y, 0deg))
+      scale(1.015);
+    transition: transform 0.16s ease-out,
+      border-color 0.24s var(--ease-agency),
+      box-shadow 0.24s var(--ease-agency);
+  }
+
+  .why-card.is-why-settled:hover::after,
+  .why-card.is-why-settled:focus-within::after {
+    opacity: 1;
+  }
+}
+
+/* Subtle micro-motion hooks for any existing/future card icon SVG */
+.why-card svg {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.why-card[data-why-index="0"]:hover svg,
+.why-card[data-why-index="0"]:focus-within svg {
+  transform: translateY(-1px) scale(1.06);
+}
+
+.why-card[data-why-index="1"]:hover svg,
+.why-card[data-why-index="1"]:focus-within svg {
+  transform: rotate(8deg) scale(1.05);
+}
+
+.why-card[data-why-index="2"]:hover svg,
+.why-card[data-why-index="2"]:focus-within svg {
+  transform: translateX(2px) scale(1.04);
+}
+
+.why-card[data-why-index="3"]:hover svg,
+.why-card[data-why-index="3"]:focus-within svg {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.why-card[data-why-index="4"]:hover svg,
+.why-card[data-why-index="4"]:focus-within svg {
+  transform: scale(1.07);
+}
+
+.why-card[data-why-index="5"]:hover svg,
+.why-card[data-why-index="5"]:focus-within svg {
+  transform: rotate(-6deg) translateY(-1px);
+}
+
+/* ---------- Scoped "Process" Section Animation Layer ---------- */
+@keyframes processCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.process-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+  will-change: transform, opacity;
+}
+
+.process-reveal.is-process-visible {
+  animation: processCardEnter 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.process-reveal.is-process-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.process-step-card {
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+  transition: border-color 0.24s var(--ease-agency),
+    background-color 0.24s var(--ease-agency),
+    box-shadow 0.26s var(--ease-agency);
+  will-change: transform, opacity;
+}
+
+.process-step-card.is-process-visible {
+  animation: processCardEnter 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.process-step-card.is-process-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s var(--ease-agency),
+    background-color 0.24s var(--ease-agency),
+    box-shadow 0.26s var(--ease-agency);
+  will-change: auto;
+}
+
+.process-step-card::before {
+  top: 0;
+}
+
+/* Cursor-tracked radial spotlight (--mx, --my) on dark step cards */
+.process-step-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(96, 165, 250, 0.16),
+    rgba(124, 58, 237, 0.08) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.26s var(--ease-agency);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .process-step-card.is-process-settled:hover,
+  .process-step-card.is-process-settled:focus-within {
+    transform: translate3d(0, -4px, 0);
+    border-color: rgba(96, 165, 250, 0.38);
+    background-color: rgba(255, 255, 255, 0.045);
+    box-shadow: 0 18px 36px -20px rgba(37, 99, 235, 0.38);
+  }
+
+  .process-step-card.is-process-settled:hover::after,
+  .process-step-card.is-process-settled:focus-within::after {
+    opacity: 1;
+  }
+}
+
+.process-icon-badge {
+  transition: border-color 0.24s var(--ease-agency),
+    background-color 0.24s var(--ease-agency),
+    color 0.24s var(--ease-agency);
+}
+
+.process-step-card:hover .process-icon-badge,
+.process-step-card:focus-within .process-icon-badge {
+  border-color: rgba(96, 165, 250, 0.5);
+  background-color: rgba(37, 99, 235, 0.18);
+  color: #ffffff;
+}
+
+.process-icon-badge svg {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Step 01 — Discover: subtle tilt on hover */
+.process-step-card[data-process-index="0"]:hover .process-icon-badge svg,
+.process-step-card[data-process-index="0"]:focus-within .process-icon-badge svg {
+  transform: rotate(-14deg) scale(1.08);
+}
+
+/* Step 02 — Plan: smooth gear rotation on hover */
+.process-step-card[data-process-index="1"]:hover .process-icon-badge svg,
+.process-step-card[data-process-index="1"]:focus-within .process-icon-badge svg {
+  transform: rotate(60deg);
+}
+
+/* Step 03 — Build: crisp lift on hover */
+.process-step-card[data-process-index="2"]:hover .process-icon-badge svg,
+.process-step-card[data-process-index="2"]:focus-within .process-icon-badge svg {
+  transform: translateY(-2.5px) scale(1.1);
+}
+
+/* Step 04 — Migrate: directional shift on hover */
+.process-step-card[data-process-index="3"]:hover .process-icon-badge svg,
+.process-step-card[data-process-index="3"]:focus-within .process-icon-badge svg {
+  transform: translateX(3px);
+}
+
+/* Step 05 — Test: shield-check stroke draw & emphasis on hover */
+.process-check-stroke {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 0;
+}
+
+@keyframes shieldCheckDraw {
+  0% {
+    stroke-dashoffset: 12;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.process-step-card[data-process-index="4"]:hover .process-icon-badge svg,
+.process-step-card[data-process-index="4"]:focus-within .process-icon-badge svg {
+  transform: scale(1.08);
+}
+
+.process-step-card[data-process-index="4"]:hover .process-check-stroke,
+.process-step-card[data-process-index="4"]:focus-within .process-check-stroke {
+  animation: shieldCheckDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Step 06 — Launch and support: subtle upward-right shift on hover */
+.process-step-card[data-process-index="5"]:hover .process-icon-badge svg,
+.process-step-card[data-process-index="5"]:focus-within .process-icon-badge svg {
+  transform: translate(2.5px, -2.5px) scale(1.08);
+}
+
+/* ---------- Scoped "FAQ" Smooth Accordion & Staggered Reveal ---------- */
+.faq-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.faq-reveal.is-faq-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.faq-accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-accordion-content.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.faq-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.faq-chevron-icon {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-chevron-icon.is-open {
+  transform: rotate(45deg);
+}
+
+/* ---------- Scoped "Industries" Icons & Animation Layer ---------- */
+@keyframes industryCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.industry-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  will-change: transform, opacity;
+}
+
+.industry-reveal.is-industry-visible {
+  animation: industryCardEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.industry-reveal.is-industry-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+.industry-card {
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+  will-change: transform, opacity;
+}
+
+.industry-card.is-industry-visible {
+  animation: industryCardEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.industry-card.is-industry-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+  will-change: auto;
+}
+
+.industry-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--ix, 50%) var(--iy, 50%),
+    rgba(37, 99, 235, 0.09),
+    transparent 68%
+  );
+  transition: opacity 0.26s var(--ease-agency);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .industry-card.is-industry-settled:hover,
+  .industry-card.is-industry-settled:focus-within {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(37, 99, 235, 0.34);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .industry-card.is-industry-settled:hover::after,
+  .industry-card.is-industry-settled:focus-within::after {
+    opacity: 1;
+  }
+}
+
+.industry-icon-badge {
+  transition: border-color 0.24s var(--ease-agency),
+    background-color 0.24s var(--ease-agency),
+    color 0.24s var(--ease-agency);
+}
+
+.industry-icon-badge svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 0.22s var(--ease-agency);
+}
+
+.industry-card:hover .industry-icon-badge,
+.industry-card:focus-within .industry-icon-badge {
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+/* 0: Trading and distribution — subtle horizontal shift */
+.industry-card[data-industry-index="0"]:hover .industry-icon-badge svg,
+.industry-card[data-industry-index="0"]:focus-within .industry-icon-badge svg {
+  transform: translateX(3px);
+}
+
+/* 1: Retail and e-commerce — gentle lift */
+.industry-card[data-industry-index="1"]:hover .industry-icon-badge svg,
+.industry-card[data-industry-index="1"]:focus-within .industry-icon-badge svg {
+  transform: translateY(-2.5px) scale(1.06);
+}
+
+/* 2: Contracting and projects — subtle stroke highlight */
+.industry-card[data-industry-index="2"]:hover .industry-icon-badge,
+.industry-card[data-industry-index="2"]:focus-within .industry-icon-badge {
+  color: #7c3aed;
+  border-color: rgba(124, 58, 237, 0.35);
+}
+
+.industry-card[data-industry-index="2"]:hover .industry-icon-badge svg,
+.industry-card[data-industry-index="2"]:focus-within .industry-icon-badge svg {
+  stroke-width: 2.15;
+  transform: scale(1.05);
+}
+
+/* 3: Professional services — slight vertical nudge */
+.industry-card[data-industry-index="3"]:hover .industry-icon-badge svg,
+.industry-card[data-industry-index="3"]:focus-within .industry-icon-badge svg {
+  transform: translateY(-2px);
+}
+
+/* 4: Manufacturing and workshops — bounded rotation */
+.industry-card[data-industry-index="4"]:hover .industry-icon-badge svg,
+.industry-card[data-industry-index="4"]:focus-within .industry-icon-badge svg {
+  transform: rotate(45deg);
+}
+
+/* 5: Education and training — subtle upward settle */
+.industry-card[data-industry-index="5"]:hover .industry-icon-badge svg,
+.industry-card[data-industry-index="5"]:focus-within .industry-icon-badge svg {
+  transform: translateY(-2.5px) rotate(-3deg);
+}
+
+/* ---------- Scoped "Services" Icons & Animation Layer ---------- */
+@keyframes serviceCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.service-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  will-change: transform, opacity;
+}
+
+.service-reveal.is-service-visible {
+  animation: serviceCardEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.service-reveal.is-service-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+.service-card {
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+  will-change: transform, opacity;
+}
+
+.service-card.is-service-visible {
+  animation: serviceCardEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.service-card.is-service-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+  will-change: auto;
+}
+
+.service-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--sx, 50%) var(--sy, 50%),
+    rgba(37, 99, 235, 0.085),
+    transparent 68%
+  );
+  transition: opacity 0.26s var(--ease-agency);
+}
+
+.service-card[data-service-index="0"]::after {
+  background: radial-gradient(
+    320px circle at var(--sx, 50%) var(--sy, 50%),
+    rgba(124, 58, 237, 0.08),
+    rgba(37, 99, 235, 0.04) 48%,
+    transparent 72%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-card.is-service-settled:hover,
+  .service-card.is-service-settled:focus-within {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .service-card.is-service-settled:not([data-service-index="0"]):hover,
+  .service-card.is-service-settled:not([data-service-index="0"]):focus-within {
+    border-color: rgba(37, 99, 235, 0.34);
+  }
+
+  .service-card.is-service-settled:hover::after,
+  .service-card.is-service-settled:focus-within::after {
+    opacity: 1;
+  }
+}
+
+.service-icon-badge {
+  transition: border-color 0.24s var(--ease-agency),
+    background-color 0.24s var(--ease-agency),
+    color 0.24s var(--ease-agency);
+}
+
+.service-icon-badge svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 0.22s var(--ease-agency);
+}
+
+.service-suite-tile {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-card:hover .service-icon-badge:not(.service-icon-badge--ai),
+.service-card:focus-within .service-icon-badge:not(.service-icon-badge--ai) {
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+/* 0: AI agents — restrained highlight */
+.service-card[data-service-index="0"]:hover .service-icon-badge--ai,
+.service-card[data-service-index="0"]:focus-within .service-icon-badge--ai {
+  border-color: rgba(124, 58, 237, 0.45);
+  background-color: rgba(124, 58, 237, 0.08);
+}
+
+.service-card[data-service-index="0"]:hover .service-icon-badge--ai svg,
+.service-card[data-service-index="0"]:focus-within .service-icon-badge--ai svg {
+  stroke-width: 2.05;
+  transform: scale(1.05);
+}
+
+/* 1: Custom Creator apps — subtle layer shift */
+.service-card[data-service-index="1"]:hover .service-icon-badge svg,
+.service-card[data-service-index="1"]:focus-within .service-icon-badge svg {
+  transform: translate3d(2px, -2px, 0);
+}
+
+/* 2: CRM and sales automation — crisp directional nudge */
+.service-card[data-service-index="2"]:hover .service-icon-badge svg,
+.service-card[data-service-index="2"]:focus-within .service-icon-badge svg {
+  transform: translateX(3px);
+}
+
+/* 3: Books and Inventory — slight vertical settle */
+.service-card[data-service-index="3"]:hover .service-icon-badge svg,
+.service-card[data-service-index="3"]:focus-within .service-icon-badge svg {
+  transform: translateY(-2px);
+}
+
+/* 4: Zoho One rollout — gentle convergence */
+.service-card[data-service-index="4"]:hover .service-suite-tile--tl,
+.service-card[data-service-index="4"]:focus-within .service-suite-tile--tl {
+  transform: translate(0.9px, 0.9px);
+}
+
+.service-card[data-service-index="4"]:hover .service-suite-tile--tr,
+.service-card[data-service-index="4"]:focus-within .service-suite-tile--tr {
+  transform: translate(-0.9px, 0.9px);
+}
+
+.service-card[data-service-index="4"]:hover .service-suite-tile--bl,
+.service-card[data-service-index="4"]:focus-within .service-suite-tile--bl {
+  transform: translate(0.9px, -0.9px);
+}
+
+.service-card[data-service-index="4"]:hover .service-suite-tile--br,
+.service-card[data-service-index="4"]:focus-within .service-suite-tile--br {
+  transform: translate(-0.9px, -0.9px);
+}
+
+/* 5: Local-to-cloud migration — short shift */
+.service-card[data-service-index="5"]:hover .service-icon-badge svg,
+.service-card[data-service-index="5"]:focus-within .service-icon-badge svg {
+  transform: translateY(-2.5px);
+}
+
+/* 6: Third-party integrations — bounded rotation/highlight */
+.service-card[data-service-index="6"]:hover .service-icon-badge,
+.service-card[data-service-index="6"]:focus-within .service-icon-badge {
+  border-color: rgba(124, 58, 237, 0.35);
+  color: #7c3aed;
+}
+
+.service-card[data-service-index="6"]:hover .service-icon-badge svg,
+.service-card[data-service-index="6"]:focus-within .service-icon-badge svg {
+  transform: rotate(18deg) scale(1.05);
+}
+
+/* ---------- Scoped "Toolkit" Animation Layer ---------- */
+@keyframes toolkitGroupEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toolkitItemEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.toolkit-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+}
+
+.toolkit-reveal.is-toolkit-visible {
+  animation: toolkitGroupEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toolkit-reveal.is-toolkit-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+.toolkit-group {
+  position: relative;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+}
+
+.toolkit-group::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.toolkit-group.is-toolkit-visible {
+  animation: toolkitGroupEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toolkit-group.is-toolkit-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: auto;
+}
+
+.toolkit-item {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  will-change: transform, opacity;
+}
+
+.toolkit-item.is-toolkit-item-visible {
+  animation: toolkitItemEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toolkit-item.is-toolkit-item-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s var(--ease-agency);
+  will-change: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toolkit-group.is-toolkit-settled:hover,
+  .toolkit-group.is-toolkit-settled:focus-within {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .toolkit-group.is-toolkit-settled:hover::before,
+  .toolkit-group.is-toolkit-settled:focus-within::before {
+    transform: scaleX(1);
+  }
+
+  .toolkit-item.is-toolkit-item-settled:hover {
+    transform: translate3d(0, -1.5px, 0);
+  }
+
+  .toolkit-item.is-toolkit-item-settled:not(.toolkit-item--accent):hover {
+    color: #2563eb;
+  }
+}
+
+/* ---------- Deluge Preview Tabs, Cross-Fade & Copy Feedback ---------- */
+.deluge-tab-indicator {
+  width: var(--tab-w, 0px);
+  height: var(--tab-h, 0px);
+  opacity: var(--tab-opacity, 0);
+  transform: translate3d(var(--tab-x, 0px), var(--tab-y, 0px), 0);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s var(--ease-agency);
+}
+
+.deluge-tablist.is-tab-measuring .deluge-tab-indicator {
+  transition: none;
+}
+
+@keyframes delugeCodeFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.deluge-code-panel {
+  animation: delugeCodeFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.deluge-copy-btn {
+  transition: background-color 0.2s var(--ease-agency),
+    color 0.2s var(--ease-agency),
+    transform 0.18s var(--ease-agency);
+}
+
+.deluge-copy-btn:active {
+  transform: scale(0.96);
+}
+
+@keyframes copyFeedbackIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.deluge-copy-feedback {
+  animation: copyFeedbackIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- Scoped "About" Section Animation Layer ---------- */
+@keyframes aboutEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.about-reveal,
+.about-fact-card {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  will-change: transform, opacity;
+}
+
+.about-reveal.is-about-visible,
+.about-fact-card.is-about-visible {
+  animation: aboutEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.about-reveal.is-about-settled,
+.about-fact-card.is-about-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+.about-fact-card.is-about-settled {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+}
+
+.about-fact-icon {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-fact-card.is-about-settled:hover,
+  .about-fact-card.is-about-settled:focus-within {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(37, 99, 235, 0.35);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .about-fact-card.is-about-settled:hover .about-fact-icon,
+  .about-fact-card.is-about-settled:focus-within .about-fact-icon {
+    transform: translateY(-1px) scale(1.06);
+    border-color: rgba(37, 99, 235, 0.35);
+  }
+}
+
+/* ---------- Reduced Motion Safety ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .site-header,
+  .mobile-nav-open,
+  .hero-stagger,
+  .deluge-code-panel,
+  .deluge-copy-feedback,
+  .about-reveal,
+  .about-fact-card,
+  .reveal,
+  .service-reveal,
+  .service-card,
+  .why-reveal,
+  .why-card,
+  .process-reveal,
+  .process-step-card,
+  .industry-reveal,
+  .industry-card,
+  .toolkit-reveal,
+  .toolkit-group,
+  .toolkit-item,
+  .faq-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .faq-accordion-content {
+    transform: none !important;
+  }
+
+  .faq-accordion-content.is-open {
+    opacity: 1 !important;
+  }
+
+  .service-card::after,
+  .why-card::after,
+  .process-step-card::after,
+  .industry-card::after {
+    display: none;
+  }
+
+  .toolkit-group::before {
+    display: none;
+  }
+
+  .process-check-stroke {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .ambient-orb {
+    opacity: 0.45;
+    transform: none !important;
+  }
+
+  .stack-section,
+  .stack-inner {
+    transform: none !important;
+  }
+
+  .hero-stagger-card,
+  .hero-stagger-card > div,
+  .about-fact-card.is-about-settled:hover,
+  .about-fact-card.is-about-settled:focus-within,
+  .about-fact-card:hover .about-fact-icon,
+  .agency-card:hover,
+  .agency-card-dark:hover,
+  .agency-card:hover > span:first-child,
+  .service-card.is-service-settled:hover,
+  .service-card.is-service-settled:focus-within,
+  .service-card:hover .service-icon-badge svg,
+  .service-card:hover .service-suite-tile,
+  .why-card.is-why-settled:hover,
+  .why-card.is-why-settled:focus-within,
+  .why-card:hover svg,
+  .process-step-card.is-process-settled:hover,
+  .process-step-card.is-process-settled:focus-within,
+  .process-step-card:hover .process-icon-badge svg,
+  .industry-card.is-industry-settled:hover,
+  .industry-card.is-industry-settled:focus-within,
+  .industry-card:hover .industry-icon-badge svg,
+  .toolkit-group.is-toolkit-settled:hover,
+  .toolkit-group.is-toolkit-settled:focus-within,
+  .toolkit-item.is-toolkit-item-settled:hover,
+  .step-card-dark:hover,
+  .btn-accent-primary:hover,
+  .btn-navy-primary:hover,
+  .btn-navy-secondary:hover,
+  .btn-glass-dark:hover,
+  .deluge-copy-btn:active,
+  .quick-contact-root.is-hidden,
+  .quick-contact-trigger:hover,
+  .service-blueprint-btn:hover,
+  .inline-cta-link:hover .inline-cta-arrow,
+  .inline-cta-link:focus-visible .inline-cta-arrow,
+  footer nav a:hover,
+  footer ul button:hover {
+    transform: none !important;
+  }
+
+  .accordion-toggle-icon.is-open,
+  .faq-chevron-icon.is-open {
+    transform: none;
+  }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "q": "Which Zoho apps do you work with?",
+    "a": "Zoho Creator and Deluge scripting are my core tools, alongside Zoho CRM, Books, Inventory and Zoho One. I also connect Zoho to other tools through REST APIs and webhooks."
+  },
+  {
+    "q": "Can you move our data from Excel or desktop software?",
+    "a": "Yes. Moving businesses from spreadsheets, local software and paper to cloud-based Zoho apps is a large part of my work. Records are mapped, imported and checked against your originals before anyone relies on them."
+  },
+  {
+    "q": "How much does a project cost?",
+    "a": "It depends on the scope. After a short consultation I send a written quotation that covers what will be built, the timeline and the price, so you can decide with the full picture."
+  },
+  {
+    "q": "How long does a project take?",
+    "a": "A single automation can be quick, while a full system with migration takes longer. Your quotation includes a timeline, and you see working pieces early so there are no surprises at the end."
+  },
+  {
+    "q": "Will my team be trained to use the system?",
+    "a": "Yes. Training and a clear handover are part of every project, so your team can use the system confidently from the first day."
+  },
+  {
+    "q": "What happens after launch?",
+    "a": "I stay available for fixes and changes. You can book ongoing support as your business grows, or call on me only when you need something added."
+  },
+  {
+    "q": "Is my business data safe?",
+    "a": "Your data stays in your own Zoho account. I work with the access you grant, set up roles and approval rules inside Zoho, and that access can be removed whenever you choose."
+  },
+  {
+    "q": "What is an AI agent, and is it safe to use in my business?",
+    "a": "An AI agent is software that handles routine steps of a workflow, such as sorting requests, sending reminders or writing summaries. Each agent follows rules you approve and passes sensitive decisions to a person before anything happens."
+  },
+  {
+    "q": "Do you work with small businesses and larger companies?",
+    "a": "Yes. A small team may need one agent or one app, while a larger business may need several connected systems. The approach is the same: understand the process first, then build the smallest system that solves it well."
+  }
+]
