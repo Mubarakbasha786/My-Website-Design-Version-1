@@ -27,6 +27,7 @@ import {
 import {
   useIndustriesSectionMotion,
   useProcessSectionMotion,
+  useSolutionsHeaderMotion,
   useToolkitSectionMotion,
   useWhySectionMotion,
 } from '../hooks/useScrollEffects';
@@ -152,6 +153,7 @@ export function ProcessAndWhySections({
 }: ProcessAndWhySectionsProps) {
   useWhySectionMotion();
   useProcessSectionMotion();
+  useSolutionsHeaderMotion();
   useIndustriesSectionMotion();
   useToolkitSectionMotion();
   return (
@@ -309,33 +311,41 @@ export function ProcessAndWhySections({
       >
         <div className="stack-inner mx-auto w-full max-w-[1128px] px-5 md:px-8">
           <div
-            data-reveal
-            className="reveal mb-12 flex max-w-[660px] flex-col gap-3"
+            data-solutions-header
+            className="solutions-header-wrap mb-12 flex max-w-[660px] flex-col gap-3"
           >
-            <p className="font-mono text-[0.78rem] font-medium tracking-[0.06em] uppercase text-[#2563EB]">
+            <p
+              data-solutions-header-item
+              className="solutions-header-item font-mono text-[0.78rem] font-medium tracking-[0.06em] uppercase text-[#2563EB]"
+            >
               Solutions
             </p>
             <h2
               id="solutions-title"
-              className="text-[clamp(1.9rem,1.2rem+2.4vw,2.6rem)] font-medium tracking-[-0.025em] text-[#0B1221]"
+              data-solutions-header-item
+              className="solutions-header-item text-[clamp(1.9rem,1.2rem+2.4vw,2.6rem)] font-medium tracking-[-0.025em] text-[#0B1221]"
             >
               Typical systems I{' '}
               <span className="gradient-text-light">build</span>
             </h2>
-            <p className="text-[1.1rem] text-[#475569]">
+            <p
+              data-solutions-header-item
+              className="solutions-header-item text-[1.1rem] text-[#475569]"
+            >
               Examples of the systems businesses ask for most, and what each one
               replaces.
             </p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {SOLUTIONS.map((solution) => {
+            {SOLUTIONS.map((solution, idx) => {
               const blueprint = SOLUTION_BLUEPRINTS_BY_TITLE[solution.title];
               return (
                 <article
                   key={solution.title}
-                  data-reveal
-                  className="reveal agency-card group/card relative flex min-w-0 flex-col gap-3 rounded-[14px] border border-[#E2E8F0] bg-white p-7"
+                  data-solution-reveal="card"
+                  data-solution-index={idx}
+                  className="solution-card agency-card group/card relative flex min-w-0 flex-col gap-3 rounded-[14px] border border-[#E2E8F0] bg-white p-7"
                 >
                   {blueprint ? (
                     <button
@@ -373,7 +383,10 @@ export function ProcessAndWhySections({
             })}
           </div>
 
-          <div data-reveal className="reveal mt-10 border-t border-[#E2E8F0] pt-6">
+          <div
+            data-solution-reveal="cta"
+            className="solution-reveal mt-10 border-t border-[#E2E8F0] pt-6"
+          >
             <a
               href="#contact"
               onClick={(e) => {

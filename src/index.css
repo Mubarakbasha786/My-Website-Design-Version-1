@@ -26,7 +26,10 @@
   --ease-agency: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-card-hover: 0 18px 38px -18px rgba(11, 18, 33, 0.14),
     0 2px 6px rgba(11, 18, 33, 0.04);
-  --shadow-stack: 0 -22px 48px -24px rgba(7, 12, 23, 0.2);
+  --shadow-stack: 0 -24px 52px -22px rgba(7, 12, 23, 0.22),
+    0 -2px 12px -4px rgba(7, 12, 23, 0.08);
+  --shadow-stack-dark: 0 -28px 60px -22px rgba(7, 12, 23, 0.44),
+    0 -2px 12px -4px rgba(7, 12, 23, 0.24);
 }
 
 @theme {
@@ -177,30 +180,32 @@
   }
 }
 
-/* ---------- Stacked Section Layering ---------- */
+/* ---------- Overlapping Stacked Section Deck ---------- */
 .stack-section {
   position: relative;
   overflow-x: clip;
+  transform: translate3d(0, var(--stack-enter-y, 0px), 0);
+  transition: box-shadow 0.45s var(--ease-agency);
   will-change: transform;
 }
 
 .stack-section--raised {
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  margin-top: -20px;
+  border-radius: 24px 24px 0 0;
+  margin-top: -24px;
+  border-top: 1px solid var(--border);
   box-shadow: var(--shadow-stack);
 }
 
-@media (min-width: 768px) {
-  .stack-section--raised {
-    border-top-left-radius: 28px;
-    border-top-right-radius: 28px;
-    margin-top: -28px;
-  }
+.stack-section--raised.dark-grid-surface {
+  border-top-color: rgba(203, 213, 225, 0.14);
+  box-shadow: var(--shadow-stack-dark);
 }
 
 .stack-inner {
   transform-origin: center top;
+  transform: translate3d(0, var(--stack-recede-y, 0px), 0)
+    scale(var(--stack-recede-scale, 1));
+  opacity: var(--stack-recede-opacity, 1);
   will-change: transform, opacity;
 }
 
@@ -223,6 +228,11 @@
   .stack-section--hero {
     padding-bottom: calc(120px + 36px);
   }
+}
+
+/* Keep sticky header crisp and above every stacked section layer */
+.site-header {
+  z-index: 50;
 }
 
 /* ---------- Ambient Lighting Orbs (Hero & Mid/End Dark Sections) ---------- */
@@ -718,6 +728,68 @@ footer ul button:hover {
 .quick-contact-menu {
   transform-origin: bottom right;
   animation: quickMenuIn 0.2s var(--ease-agency) both;
+}
+
+/* ---------- Floating Site Assistant Widget ---------- */
+@keyframes assistantPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes assistantMsgIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.site-assistant-panel {
+  transform-origin: bottom right;
+  animation: assistantPanelIn 0.24s var(--ease-agency) both;
+}
+
+.site-assistant-msg {
+  animation: assistantMsgIn 0.2s var(--ease-agency) both;
+}
+
+.site-assistant-chip {
+  transition: border-color 0.18s var(--ease-agency),
+    background-color 0.18s var(--ease-agency),
+    color 0.18s var(--ease-agency),
+    transform 0.18s var(--ease-agency);
+}
+
+.site-assistant-chip:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+  background-color: rgba(37, 99, 235, 0.06);
+  color: #2563eb;
+  transform: translate3d(0, -1px, 0);
+}
+
+@keyframes assistantTargetPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.42);
+  }
+  45% {
+    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.16);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+.assistant-target-pulse {
+  animation: assistantTargetPulse 1.25s var(--ease-agency) both;
 }
 
 /* ---------- Contextual Inline Section Links ---------- */
@@ -1271,6 +1343,169 @@ footer ul button:hover {
 }
 
 /* ---------- Scoped "Services" Icons & Animation Layer ---------- */
+@keyframes servicesHeaderEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.services-header-wrap {
+  /* Zero transform transition so rAF scroll depth tracks cleanly at 60fps */
+  transform: translate3d(0, var(--services-header-depth-y, 0px), 0);
+}
+
+.services-header-item {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  will-change: transform, opacity;
+}
+
+.services-header-item.is-services-header-visible {
+  animation: servicesHeaderEnter 0.54s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.services-header-item.is-services-header-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+@keyframes solutionsHeaderEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.solutions-header-wrap {
+  /* Zero transform transition so rAF scroll depth tracks cleanly at 60fps */
+  transform: translate3d(0, var(--solutions-header-depth-y, 0px), 0);
+}
+
+.solutions-header-item {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.98);
+  will-change: transform, opacity;
+}
+
+.solutions-header-item.is-solutions-header-visible {
+  animation: solutionsHeaderEnter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.solutions-header-item.is-solutions-header-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+@keyframes solutionCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.solution-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.98);
+  will-change: transform, opacity;
+}
+
+.solution-reveal.is-solution-visible {
+  animation: solutionCardEnter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.solution-reveal.is-solution-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+.solution-card {
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.98);
+  transition: border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+  will-change: transform, opacity;
+}
+
+.solution-card.is-solution-visible {
+  animation: solutionCardEnter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.solution-card.is-solution-settled {
+  animation: none;
+  opacity: 1;
+  /* Zero transform transition at rest so rAF scroll depth tracks cleanly at 60fps */
+  transform: translate3d(0, var(--solution-depth-y, 0px), 0) scale(1);
+  will-change: auto;
+}
+
+.solution-card > .service-blueprint-btn {
+  z-index: 1;
+}
+
+.solution-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    230px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(37, 99, 235, 0.12),
+    rgba(124, 58, 237, 0.04) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.24s var(--ease-agency);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .solution-card.is-solution-settled:hover,
+  .solution-card.is-solution-settled:focus-within {
+    transform: translate3d(0, calc(var(--solution-depth-y, 0px) - 3px), 0)
+      scale(1);
+    border-color: rgba(37, 99, 235, 0.34);
+    box-shadow: var(--shadow-card-hover);
+    transition: transform 0.18s ease-out,
+      border-color 0.24s var(--ease-agency),
+      box-shadow 0.24s var(--ease-agency);
+  }
+
+  .solution-card.is-solution-settled:hover::after,
+  .solution-card.is-solution-settled:focus-within::after {
+    opacity: 1;
+  }
+}
+
 @keyframes serviceCardEnter {
   0% {
     opacity: 0;
@@ -1568,6 +1803,83 @@ footer ul button:hover {
   }
 }
 
+/* ---------- Hero Deluge Card (Matches "Why work with me" Motion Layer) ---------- */
+@keyframes delugeCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.deluge-card-wrap {
+  perspective: 900px;
+}
+
+.deluge-preview-card {
+  position: relative;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.97);
+  transform-style: preserve-3d;
+  transition: border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
+  will-change: transform, opacity;
+}
+
+.deluge-preview-card.is-deluge-visible {
+  animation: delugeCardEnter 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.deluge-preview-card.is-deluge-settled {
+  animation: none;
+  opacity: 1;
+  transform: translate3d(0, var(--deluge-depth-y, 0px), 0) scale(1);
+  will-change: auto;
+}
+
+.deluge-preview-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(96, 165, 250, 0.14),
+    rgba(124, 58, 237, 0.06) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.24s var(--ease-agency);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .deluge-preview-card.is-deluge-settled:hover,
+  .deluge-preview-card.is-deluge-settled:focus-within {
+    transform: translate3d(0, calc(var(--deluge-depth-y, 0px) - 4px), 0)
+      rotateX(var(--deluge-tilt-x, 0deg))
+      rotateY(var(--deluge-tilt-y, 0deg));
+    border-color: rgba(96, 165, 250, 0.34);
+    box-shadow: 0 34px 74px -24px rgba(37, 99, 235, 0.5);
+    transition: transform 0.16s ease-out,
+      border-color 0.24s var(--ease-agency),
+      box-shadow 0.24s var(--ease-agency);
+  }
+
+  .deluge-preview-card.is-deluge-settled:hover::after,
+  .deluge-preview-card.is-deluge-settled:focus-within::after {
+    opacity: 1;
+  }
+}
+
 /* ---------- Deluge Preview Tabs, Cross-Fade & Copy Feedback ---------- */
 .deluge-tab-indicator {
   width: var(--tab-w, 0px);
@@ -1628,7 +1940,7 @@ footer ul button:hover {
 @keyframes aboutEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
@@ -1638,9 +1950,16 @@ footer ul button:hover {
 
 .about-reveal,
 .about-fact-card {
+  position: relative;
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translate3d(0, 14px, 0);
   will-change: transform, opacity;
+}
+
+.about-fact-card {
+  overflow: hidden;
+  transition: border-color 0.24s var(--ease-agency),
+    box-shadow 0.24s var(--ease-agency);
 }
 
 .about-reveal.is-about-visible,
@@ -1657,9 +1976,24 @@ footer ul button:hover {
 }
 
 .about-fact-card.is-about-settled {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.24s var(--ease-agency),
-    box-shadow 0.24s var(--ease-agency);
+  /* Zero transform transition while settled so rAF scroll depth tracks cleanly at 60fps */
+  transform: translate3d(0, var(--about-depth-y, 0px), 0);
+}
+
+.about-fact-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    230px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(37, 99, 235, 0.12),
+    rgba(124, 58, 237, 0.04) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.24s var(--ease-agency);
 }
 
 .about-fact-icon {
@@ -1671,9 +2005,17 @@ footer ul button:hover {
 @media (hover: hover) and (pointer: fine) {
   .about-fact-card.is-about-settled:hover,
   .about-fact-card.is-about-settled:focus-within {
-    transform: translate3d(0, -3px, 0);
+    transform: translate3d(0, calc(var(--about-depth-y, 0px) - 3px), 0);
     border-color: rgba(37, 99, 235, 0.35);
     box-shadow: var(--shadow-card-hover);
+    transition: transform 0.18s ease-out,
+      border-color 0.24s var(--ease-agency),
+      box-shadow 0.24s var(--ease-agency);
+  }
+
+  .about-fact-card.is-about-settled:hover::after,
+  .about-fact-card.is-about-settled:focus-within::after {
+    opacity: 1;
   }
 
   .about-fact-card.is-about-settled:hover .about-fact-icon,
@@ -1681,6 +2023,153 @@ footer ul button:hover {
     transform: translateY(-1px) scale(1.06);
     border-color: rgba(37, 99, 235, 0.35);
   }
+}
+
+/* ---------- Synqora Dynamic Neon Logo Reveal ---------- */
+@keyframes synqoraNeonLogoIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.9);
+    filter: drop-shadow(0 0 0 rgba(59, 130, 246, 0)) brightness(0.9);
+  }
+  55% {
+    opacity: 1;
+    filter: drop-shadow(0 0 28px rgba(59, 130, 246, 0.58))
+      drop-shadow(0 0 12px rgba(124, 58, 237, 0.45)) brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: drop-shadow(0 0 22px rgba(59, 130, 246, 0.42))
+      drop-shadow(0 0 10px rgba(124, 58, 237, 0.32)) brightness(1.04);
+  }
+}
+
+@keyframes synqoraNeonHaloIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes synqoraNeonSheen {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes synqoraOrbitDraw {
+  0% {
+    stroke-dashoffset: 520;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.88;
+  }
+}
+
+@keyframes synqoraTaglineIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    letter-spacing: 0.2em;
+  }
+  100% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes synqoraNeonExit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+}
+
+.synqora-neon-intro {
+  touch-action: none;
+  will-change: opacity, transform;
+}
+
+.synqora-neon-intro__halo {
+  background: radial-gradient(
+    ellipse 58% 60% at 46% 52%,
+    rgba(37, 99, 235, 0.34) 0%,
+    rgba(124, 58, 237, 0.22) 44%,
+    rgba(0, 3, 13, 0) 74%
+  );
+  animation: synqoraNeonHaloIn 1.05s var(--ease-agency) 0.4s both;
+  will-change: transform, opacity;
+}
+
+.synqora-neon-intro__orbit-path {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+  animation: synqoraOrbitDraw 1.25s var(--ease-agency) 0.35s both;
+}
+
+.synqora-neon-intro__logo {
+  opacity: 0;
+  animation: synqoraNeonLogoIn 0.95s var(--ease-agency) 0.42s both;
+  will-change: transform, opacity, filter;
+}
+
+.synqora-neon-intro__sheen-mask {
+  overflow: hidden;
+  -webkit-mask-image: url("/assets/synqora-logo-dark.png");
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-image: url("/assets/synqora-logo-dark.png");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+.synqora-neon-intro__sheen {
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(96, 165, 250, 0.5) 46%,
+    rgba(255, 255, 255, 0.78) 51%,
+    rgba(167, 139, 250, 0.44) 56%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: synqoraNeonSheen 0.95s var(--ease-agency) 1.05s both;
+}
+
+.synqora-neon-intro__tagline {
+  opacity: 0;
+  text-shadow: 0 0 18px rgba(96, 165, 250, 0.48);
+  animation: synqoraTaglineIn 0.72s var(--ease-agency) 1.08s both;
+  will-change: transform, opacity;
+}
+
+.synqora-neon-intro.is-exiting {
+  animation: synqoraNeonExit 600ms var(--ease-agency) forwards;
 }
 
 /* ---------- Reduced Motion Safety ---------- */
@@ -1692,14 +2181,25 @@ footer ul button:hover {
     animation: none !important;
   }
 
+  .synqora-neon-intro {
+    display: none !important;
+  }
+
   .site-header,
   .mobile-nav-open,
   .hero-stagger,
+  .deluge-preview-card,
   .deluge-code-panel,
   .deluge-copy-feedback,
   .about-reveal,
   .about-fact-card,
   .reveal,
+  .services-header-wrap,
+  .services-header-item,
+  .solutions-header-wrap,
+  .solutions-header-item,
+  .solution-reveal,
+  .solution-card,
   .service-reveal,
   .service-card,
   .why-reveal,
@@ -1724,6 +2224,9 @@ footer ul button:hover {
     opacity: 1 !important;
   }
 
+  .deluge-preview-card::after,
+  .about-fact-card::after,
+  .solution-card::after,
   .service-card::after,
   .why-card::after,
   .process-step-card::after,
@@ -1747,16 +2250,38 @@ footer ul button:hover {
   .stack-section,
   .stack-inner {
     transform: none !important;
+    opacity: 1 !important;
+    will-change: auto !important;
+  }
+
+  .stack-section--raised {
+    border-radius: 0 !important;
+    margin-top: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .stack-section:not(:last-of-type) {
+    padding-bottom: 76px;
+  }
+
+  @media (min-width: 1024px) {
+    .stack-section:not(:last-of-type) {
+      padding-bottom: 108px;
+    }
   }
 
   .hero-stagger-card,
   .hero-stagger-card > div,
+  .deluge-preview-card.is-deluge-settled:hover,
+  .deluge-preview-card.is-deluge-settled:focus-within,
   .about-fact-card.is-about-settled:hover,
   .about-fact-card.is-about-settled:focus-within,
   .about-fact-card:hover .about-fact-icon,
   .agency-card:hover,
   .agency-card-dark:hover,
   .agency-card:hover > span:first-child,
+  .solution-card.is-solution-settled:hover,
+  .solution-card.is-solution-settled:focus-within,
   .service-card.is-service-settled:hover,
   .service-card.is-service-settled:focus-within,
   .service-card:hover .service-icon-badge svg,
@@ -1781,6 +2306,10 @@ footer ul button:hover {
   .deluge-copy-btn:active,
   .quick-contact-root.is-hidden,
   .quick-contact-trigger:hover,
+  .site-assistant-panel,
+  .site-assistant-msg,
+  .site-assistant-chip:hover,
+  .assistant-target-pulse,
   .service-blueprint-btn:hover,
   .inline-cta-link:hover .inline-cta-arrow,
   .inline-cta-link:focus-visible .inline-cta-arrow,

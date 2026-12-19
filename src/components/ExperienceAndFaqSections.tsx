@@ -52,6 +52,7 @@ export function ExperienceAndFaqSections({
               return (
                 <div key={item.company} className="border-t border-[#E2E8F0]">
                   <button
+                    id={`exp-trigger-${idx}`}
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
@@ -84,6 +85,8 @@ export function ExperienceAndFaqSections({
                   {isOpen ? (
                     <div
                       id={panelId}
+                      role="region"
+                      aria-labelledby={`exp-trigger-${idx}`}
                       className="accordion-panel-enter flex max-w-[42rem] flex-col gap-3 pb-[26px] text-[#475569]"
                     >
                       {item.when ? (
@@ -211,6 +214,7 @@ export function ExperienceAndFaqSections({
                   className="faq-reveal border-t border-[#E2E8F0]"
                 >
                   <button
+                    id={`faq-trigger-${idx}`}
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
@@ -234,6 +238,8 @@ export function ExperienceAndFaqSections({
                   </button>
                   <div
                     id={panelId}
+                    role="region"
+                    aria-labelledby={`faq-trigger-${idx}`}
                     aria-hidden={!isOpen}
                     className={`faq-accordion-content ${isOpen ? 'is-open' : ''}`}
                   >

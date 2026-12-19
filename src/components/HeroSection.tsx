@@ -1,12 +1,14 @@
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {ArrowRight, Check, Copy} from 'lucide-react';
 import {CONTACT_INFO, DELUGE_SNIPPETS} from '../data/siteContent';
+import {useDelugeCardMotion} from '../hooks/useScrollEffects';
 
 interface HeroSectionProps {
   onJumpToSection: (hash: string) => void;
 }
 
 export function HeroSection({onJumpToSection}: HeroSectionProps) {
+  useDelugeCardMotion();
   const [activeId, setActiveId] = useState(DELUGE_SNIPPETS[0].id);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const tablistRef = useRef<HTMLDivElement>(null);
@@ -168,8 +170,11 @@ export function HeroSection({onJumpToSection}: HeroSectionProps) {
           </p>
         </div>
 
-        <div className="hero-stagger hero-stagger-card min-w-0">
-          <div className="overflow-hidden rounded-[16px] border border-white/12 bg-[#0F172A]/80 shadow-[0_30px_70px_-24px_rgba(37,99,235,0.42)] backdrop-blur-[14px]">
+        <div className="deluge-card-wrap min-w-0">
+          <div
+            data-deluge-card
+            className="deluge-preview-card overflow-hidden rounded-[16px] border border-white/12 bg-[#0F172A]/80 shadow-[0_30px_70px_-24px_rgba(37,99,235,0.42)] backdrop-blur-[14px]"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-3.5 py-2.5 md:px-4">
               <div
                 ref={tablistRef}
@@ -181,18 +186,41 @@ export function HeroSection({onJumpToSection}: HeroSectionProps) {
                   aria-hidden="true"
                   className="deluge-tab-indicator pointer-events-none absolute left-0 top-0 rounded-[6px] bg-[#2563EB]/25 ring-1 ring-[#60A5FA]/40"
                 />
-                {DELUGE_SNIPPETS.map((snippet) => {
+                {DELUGE_SNIPPETS.map((snippet, idx) => {
                   const isActive = snippet.id === activeSnippet.id;
                   return (
                     <button
                       key={snippet.id}
+                      id={`deluge-tab-${snippet.id}`}
                       ref={(el) => {
                         tabRefs.current[snippet.id] = el;
                       }}
                       role="tab"
                       type="button"
+                      tabIndex={isActive ? 0 : -1}
                       aria-selected={isActive}
+                      aria-controls={`deluge-panel-${snippet.id}`}
                       onClick={() => setActiveId(snippet.id)}
+                      onKeyDown={(e) => {
+                        let nextIdx: number | null = null;
+                        if (e.key === 'ArrowRight') {
+                          nextIdx = (idx + 1) % DELUGE_SNIPPETS.length;
+                        } else if (e.key === 'ArrowLeft') {
+                          nextIdx =
+                            (idx - 1 + DELUGE_SNIPPETS.length) %
+                            DELUGE_SNIPPETS.length;
+                        } else if (e.key === 'Home') {
+                          nextIdx = 0;
+                        } else if (e.key === 'End') {
+                          nextIdx = DELUGE_SNIPPETS.length - 1;
+                        }
+                        if (nextIdx !== null) {
+                          e.preventDefault();
+                          const nextSnippet = DELUGE_SNIPPETS[nextIdx];
+                          setActiveId(nextSnippet.id);
+                          tabRefs.current[nextSnippet.id]?.focus();
+                        }
+                      }}
                       className={`deluge-tab-btn relative z-[1] whitespace-nowrap rounded-[6px] px-2.5 py-1.5 font-mono text-[0.75rem] transition-colors ${
                         isActive
                           ? 'font-medium text-white'
@@ -236,8 +264,10 @@ export function HeroSection({onJumpToSection}: HeroSectionProps) {
             </div>
 
             <pre
+              id={`deluge-panel-${activeSnippet.id}`}
               tabIndex={0}
               role="tabpanel"
+              aria-labelledby={`deluge-tab-${activeSnippet.id}`}
               aria-label={activeSnippet.ariaLabel}
               className="m-0 min-h-[244px] overflow-x-auto p-5 font-mono text-[0.8125rem] leading-[1.85] text-[#E2E8F0] focus-visible:outline-offset-[-3px] md:min-h-[276px] md:p-6 md:text-[0.85rem]"
             >

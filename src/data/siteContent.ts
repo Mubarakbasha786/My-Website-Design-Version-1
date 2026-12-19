@@ -1,6 +1,6 @@
 export const CONTACT_INFO = {
+  brandName: 'Synqora',
   name: 'Mubarak Basha',
-  initials: 'MB',
   role: 'Certified Zoho Developer',
   email: 'muba884@gmail.com',
   whatsappDigits: '918220577908',

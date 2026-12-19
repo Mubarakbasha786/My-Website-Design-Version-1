@@ -19,20 +19,21 @@ export function Footer({onNavigateHome, onOpenPrivacy}: FooterProps) {
                 e.preventDefault();
                 onNavigateHome();
               }}
-              className="brand-link inline-flex min-h-[44px] items-center gap-3 whitespace-nowrap"
+              aria-label={`${CONTACT_INFO.brandName} home`}
+              className="brand-link inline-flex min-h-[44px] items-center whitespace-nowrap"
             >
-              <span
-                aria-hidden="true"
-                className="brand-badge grid h-9 w-9 shrink-0 place-items-center rounded-[10px] font-[Outfit,system-ui,sans-serif] text-[0.875rem] font-semibold tracking-[0.02em] text-white"
-              >
-                {CONTACT_INFO.initials}
-              </span>
-              <span className="font-[Outfit,system-ui,sans-serif] text-[1.2rem] font-medium tracking-[-0.02em] text-white">
-                {CONTACT_INFO.name}
-              </span>
+              <img
+                src="/assets/synqora-logo-dark.png"
+                alt={CONTACT_INFO.brandName}
+                width={734}
+                height={228}
+                loading="lazy"
+                decoding="async"
+                className="h-8 w-auto shrink-0 object-contain"
+              />
             </a>
             <p className="mt-3.5 max-w-[22rem] text-[0.95rem] leading-[1.65] text-[#94A3B8]">
-              Certified Zoho Developer building Zoho Creator apps, automation,
+              {CONTACT_INFO.brandName} builds Zoho Creator apps, automation,
               integrations and AI agents for growing businesses.
             </p>
           </div>
@@ -115,7 +116,8 @@ export function Footer({onNavigateHome, onOpenPrivacy}: FooterProps) {
 
         <div className="mt-10 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-[0.875rem] text-[#94A3B8]">
           <span>
-            &copy; {year} {CONTACT_INFO.name}. All rights reserved.
+            &copy; {year} {CONTACT_INFO.brandName} &mdash; {CONTACT_INFO.name}.
+            All rights reserved.
           </span>
           <span>{CONTACT_INFO.role}</span>
         </div>

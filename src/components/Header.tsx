@@ -48,21 +48,22 @@ export function Header({onNavigateHome, forceLight = false}: HeaderProps) {
               e.preventDefault();
               handleNavClick();
             }}
-            className="brand-link flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap"
+            aria-label={`${CONTACT_INFO.brandName} home`}
+            className="brand-link flex min-h-[44px] shrink-0 items-center whitespace-nowrap"
           >
-            <span
-              aria-hidden="true"
-              className="brand-badge grid h-9 w-9 shrink-0 place-items-center rounded-[10px] font-[Outfit,system-ui,sans-serif] text-[0.875rem] font-semibold tracking-[0.02em] text-white"
-            >
-              {CONTACT_INFO.initials}
-            </span>
-            <span
-              className={`font-[Outfit,system-ui,sans-serif] text-[1.2rem] font-medium tracking-[-0.02em] whitespace-nowrap transition-colors duration-200 ${
-                isLight ? 'text-[#0B1221]' : 'text-white'
-              }`}
-            >
-              {CONTACT_INFO.name}
-            </span>
+            <img
+              src={
+                isLight
+                  ? '/assets/synqora-logo-light.png'
+                  : '/assets/synqora-logo-dark.png'
+              }
+              alt={CONTACT_INFO.brandName}
+              width={734}
+              height={228}
+              loading="eager"
+              decoding="async"
+              className="h-8 w-auto shrink-0 object-contain"
+            />
           </a>
 
           <button

@@ -109,20 +109,27 @@ export function ServicesSection({onJumpToContact}: ServicesSectionProps) {
     >
       <div className="stack-inner mx-auto w-full max-w-[1128px] px-5 md:px-8">
         <div
-          data-service-reveal="header"
-          className="service-reveal mb-12 flex max-w-[660px] flex-col gap-3"
+          data-services-header
+          className="services-header-wrap mb-12 flex max-w-[660px] flex-col gap-3"
         >
-          <p className="font-mono text-[0.78rem] font-medium tracking-[0.06em] uppercase text-[#2563EB]">
+          <p
+            data-services-header-item
+            className="services-header-item font-mono text-[0.78rem] font-medium tracking-[0.06em] uppercase text-[#2563EB]"
+          >
             Services
           </p>
           <h2
             id="services-title"
-            className="text-[clamp(1.9rem,1.2rem+2.4vw,2.6rem)] font-medium tracking-[-0.025em] text-[#0B1221]"
+            data-services-header-item
+            className="services-header-item text-[clamp(1.9rem,1.2rem+2.4vw,2.6rem)] font-medium tracking-[-0.025em] text-[#0B1221]"
           >
             What I build for{' '}
             <span className="gradient-text-light">your team</span>
           </h2>
-          <p className="text-[1.1rem] text-[#475569]">
+          <p
+            data-services-header-item
+            className="services-header-item text-[1.1rem] text-[#475569]"
+          >
             Each project ends with a system your people use every day, not a
             demo.
           </p>

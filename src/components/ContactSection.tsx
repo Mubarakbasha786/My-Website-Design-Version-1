@@ -26,6 +26,7 @@ interface BriefPreset {
   service: string;
   note: string;
   id: number;
+  focusFirstEmpty?: boolean;
 }
 
 interface ContactSectionProps {
@@ -102,6 +103,12 @@ function isWebhookConfigured(url: string): boolean {
   return trimmed.length > 0 && /^https:\/\/.+\/exec(\?.*)?$/i.test(trimmed);
 }
 
+/** Neutralizes spreadsheet formula injection when leads are viewed in Google Sheets. */
+function sanitizeSheetCell(value: string): string {
+  const trimmed = value.trim();
+  return /^[=+\-@\t\r]/.test(trimmed) ? `'${trimmed}` : trimmed;
+}
+
 export function ContactSection({preset, onOpenPrivacy}: ContactSectionProps) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -116,16 +123,67 @@ export function ContactSection({preset, onOpenPrivacy}: ContactSectionProps) {
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const lastAutoNoteRef = useRef<string>('');
+  const valuesRef = useRef<FormValues>(values);
+  valuesRef.current = values;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!preset) return;
     setSubmitStatus('idle');
     setStatusMessage('');
+
+    const currentValues = valuesRef.current;
+    const canReplaceMessage =
+      !currentValues.message.trim() ||
+      currentValues.message === lastAutoNoteRef.current;
+    const nextMessage = canReplaceMessage ? preset.note : currentValues.message;
+    if (canReplaceMessage) {
+      lastAutoNoteRef.current = preset.note;
+    }
+
     setValues((prev) => ({
       ...prev,
       service: preset.service,
-      message: prev.message.trim() ? prev.message : preset.note,
+      message:
+        !prev.message.trim() || prev.message === lastAutoNoteRef.current || canReplaceMessage
+          ? nextMessage
+          : prev.message,
     }));
+
+    if (!preset.focusFirstEmpty) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const focusTimer = window.setTimeout(
+      () => {
+        const snapshot = valuesRef.current;
+        const target = !snapshot.name.trim()
+          ? nameRef.current
+          : !snapshot.email.trim()
+            ? emailRef.current
+            : !snapshot.message.trim()
+              ? messageRef.current
+              : messageRef.current;
+        target?.focus({preventScroll: true});
+      },
+      prefersReduced ? 60 : 420,
+    );
+
+    return () => {
+      window.clearTimeout(focusTimer);
+    };
   }, [preset]);
 
   const liveBriefText = useMemo(() => formatProjectBrief(values), [values]);
@@ -218,14 +276,14 @@ export function ContactSection({preset, onOpenPrivacy}: ContactSectionProps) {
     const payload: LeadPayload = {
       date: formatDateYMD(now),
       timestamp: now.toISOString(),
-      name: values.name.trim(),
-      email: values.email.trim(),
-      phone: values.phone.trim(),
-      company: values.company.trim(),
-      service: values.service.trim(),
-      start: values.start.trim(),
-      message: values.message.trim(),
-      source_page: window.location.href,
+      name: sanitizeSheetCell(values.name),
+      email: sanitizeSheetCell(values.email),
+      phone: sanitizeSheetCell(values.phone),
+      company: sanitizeSheetCell(values.company),
+      service: sanitizeSheetCell(values.service),
+      start: sanitizeSheetCell(values.start),
+      message: sanitizeSheetCell(values.message),
+      source_page: `${window.location.origin}${window.location.pathname}`,
     };
 
     const briefSnapshot = formatProjectBrief(values);
@@ -247,6 +305,9 @@ export function ContactSection({preset, onOpenPrivacy}: ContactSectionProps) {
       return;
     }
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
     try {
       // Google Apps Script Web Apps do not reply to CORS preflight OPTIONS
       // requests; text/plain + mode: 'no-cors' sends a simple POST with the
@@ -258,6 +319,7 @@ export function ContactSection({preset, onOpenPrivacy}: ContactSectionProps) {
           'Content-Type': 'text/plain;charset=utf-8',
         },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       if (response.type !== 'opaque' && !response.ok) {
@@ -278,15 +340,23 @@ export function ContactSection({preset, onOpenPrivacy}: ContactSectionProps) {
         'Could not send the form right now. Your details are still here—please send via WhatsApp or Gmail below.',
       );
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   }
 
   async function handleCopyBrief() {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
     try {
       await navigator.clipboard.writeText(activeBriefText);
       setCopiedBrief(true);
-      window.setTimeout(() => setCopiedBrief(false), 2000);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedBrief(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       setCopiedBrief(false);
     }
@@ -709,7 +779,6 @@ export function ContactSection({preset, onOpenPrivacy}: ContactSectionProps) {
                 {submitStatus === 'error' && statusMessage ? (
                   <div
                     role="alert"
-                    aria-live="polite"
                     className="accordion-panel-enter flex items-start gap-2.5 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[0.9rem] leading-[1.5] text-[#991B1B]"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

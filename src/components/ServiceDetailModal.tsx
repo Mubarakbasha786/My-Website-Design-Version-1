@@ -6,7 +6,11 @@ import {CONTACT_INFO} from '../data/siteContent';
 interface ServiceDetailModalProps {
   service: ServiceBlueprint | null;
   onClose: () => void;
-  onDiscuss: (presetService: string, presetNote: string) => void;
+  onDiscuss: (
+    presetService: string,
+    presetNote: string,
+    options?: {focusFirstEmpty?: boolean},
+  ) => void;
 }
 
 const COMPACT_STEP_LABELS = [
@@ -22,12 +26,16 @@ export function ServiceDetailModal({
   onDiscuss,
 }: ServiceDetailModalProps) {
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const skipRestoreFocusRef = useRef(false);
 
   useEffect(() => {
     if (!service) return;
     setActiveStepIndex(0);
+    skipRestoreFocusRef.current = false;
     lastFocusedRef.current = document.activeElement as HTMLElement | null;
 
     const prevOverflow = document.body.style.overflow;
@@ -41,6 +49,27 @@ export function ServiceDetailModal({
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
+        return;
+      }
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || !panelRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !panelRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
 
@@ -49,7 +78,9 @@ export function ServiceDetailModal({
       window.clearTimeout(focusTimer);
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
-      lastFocusedRef.current?.focus?.();
+      if (!skipRestoreFocusRef.current) {
+        lastFocusedRef.current?.focus?.();
+      }
     };
   }, [service, onClose]);
 
@@ -69,7 +100,10 @@ export function ServiceDetailModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="service-modal-panel relative flex max-h-[92vh] w-full max-w-[640px] flex-col overflow-y-auto rounded-[16px] border border-[#E2E8F0] bg-white p-5 shadow-[0_24px_60px_-22px_rgba(7,12,23,0.45)] sm:p-6">
+      <div
+        ref={panelRef}
+        className="service-modal-panel relative flex max-h-[92vh] w-full max-w-[640px] flex-col overflow-y-auto rounded-[16px] border border-[#E2E8F0] bg-white p-5 shadow-[0_24px_60px_-22px_rgba(7,12,23,0.45)] sm:p-6"
+      >
         {/* Header: Title, 1-line summary, muted Project docs pills */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -123,20 +157,31 @@ export function ServiceDetailModal({
                 <div key={step.stepNumber} className="flex items-center gap-1 sm:gap-1.5">
                   <button
                     id={`blueprint-step-tab-${idx}`}
+                    ref={(el) => {
+                      tabRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="tab"
+                    tabIndex={isActive ? 0 : -1}
                     aria-selected={isActive}
                     aria-controls={`blueprint-step-panel-${idx}`}
                     onClick={() => setActiveStepIndex(idx)}
                     onKeyDown={(e) => {
+                      let nextIdx: number | null = null;
                       if (e.key === 'ArrowRight') {
-                        e.preventDefault();
-                        setActiveStepIndex((idx + 1) % service.steps.length);
+                        nextIdx = (idx + 1) % service.steps.length;
                       } else if (e.key === 'ArrowLeft') {
+                        nextIdx =
+                          (idx - 1 + service.steps.length) % service.steps.length;
+                      } else if (e.key === 'Home') {
+                        nextIdx = 0;
+                      } else if (e.key === 'End') {
+                        nextIdx = service.steps.length - 1;
+                      }
+                      if (nextIdx !== null) {
                         e.preventDefault();
-                        setActiveStepIndex(
-                          (idx - 1 + service.steps.length) % service.steps.length,
-                        );
+                        setActiveStepIndex(nextIdx);
+                        tabRefs.current[nextIdx]?.focus();
                       }
                     }}
                     className={`rounded-[7px] px-2.5 py-1.5 text-[0.81rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
@@ -180,9 +225,15 @@ export function ServiceDetailModal({
           <button
             type="button"
             onClick={() => {
-              const {presetService, presetNote} = service;
+              const {title, presetService, presetNote} = service;
+              const topicNote = presetNote
+                .toLowerCase()
+                .includes(title.toLowerCase())
+                ? presetNote
+                : `Regarding: ${title}\n${presetNote}`;
+              skipRestoreFocusRef.current = true;
               onClose();
-              onDiscuss(presetService, presetNote);
+              onDiscuss(presetService, topicNote, {focusFirstEmpty: true});
             }}
             className="btn-accent-primary inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[8px] px-4.5 text-[0.9rem] font-medium"
           >

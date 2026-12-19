@@ -1,8 +1,31 @@
 import {useEffect, useState} from 'react';
-import gsap from 'gsap';
-import {ScrollTrigger} from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollTrigger);
+/**
+ * Evaluates cubic-bezier(0.22, 1, 0.36, 1) for native GPU-composited
+ * scroll choreography with zero external animation libraries.
+ */
+function easeAgencyCurve(t: number): number {
+  const x = Math.max(0, Math.min(1, t));
+  if (x === 0 || x === 1) return x;
+  // Newton-Raphson solve for cubic-bezier(p1x=0.22, p1y=1, p2x=0.36, p2y=1)
+  const p1x = 0.22;
+  const p2x = 0.36;
+  const p1y = 1.0;
+  const p2y = 1.0;
+  let u = x;
+  for (let i = 0; i < 5; i += 1) {
+    const inv = 1 - u;
+    const bx = 3 * inv * inv * u * p1x + 3 * inv * u * u * p2x + u * u * u;
+    const dx =
+      3 * inv * inv * p1x +
+      6 * inv * u * (p2x - p1x) +
+      3 * u * u * (1 - p2x);
+    if (Math.abs(dx) < 1e-5) break;
+    u = Math.max(0, Math.min(1, u - (bx - x) / dx));
+  }
+  const inv = 1 - u;
+  return 3 * inv * inv * u * p1y + 3 * inv * u * u * p2y + u * u * u;
+}
 
 export function useHeaderOverLight(): boolean {
   const [overLight, setOverLight] = useState(false);
@@ -87,85 +110,127 @@ export function useAgencyMotion(dependencyKey: string) {
       }
     }
 
-    /* ---------- 2. GSAP ScrollTrigger Stacked Section Depth ---------- */
-    let gsapCtx: gsap.Context | null = null;
+    /* ---------- 2. Native Overlapping Stacked-Section Deck (Zero Libraries) ---------- */
+    const sections =
+      dependencyKey === 'home'
+        ? Array.from(document.querySelectorAll<HTMLElement>('.stack-section'))
+        : [];
+    const inners = sections.map((sec) =>
+      sec.querySelector<HTMLElement>('.stack-inner'),
+    );
 
-    if (!prefersReduced && dependencyKey === 'home') {
-      const mm = gsap.matchMedia();
-      gsapCtx = gsap.context(() => {
-        // Desktop: rich layered deck depth with smooth scrubbed reverse scroll
-        mm.add('(min-width: 1024px)', () => {
-          const sections = Array.from(
-            document.querySelectorAll<HTMLElement>('.stack-section'),
-          );
-
-          sections.forEach((sec, idx) => {
-            const inner = sec.querySelector<HTMLElement>('.stack-inner');
-            if (!inner) return;
-
-            // Incoming section rises subtly into foreground
-            if (idx > 0) {
-              gsap.fromTo(
-                sec,
-                {y: 26},
-                {
-                  y: 0,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: sec,
-                    start: 'top bottom',
-                    end: 'top 55%',
-                    scrub: 0.55,
-                  },
-                },
-              );
-            }
-
-            // Outgoing section recedes gently behind the next stacked layer (zero pinning!)
-            if (idx < sections.length - 1) {
-              const nextSec = sections[idx + 1];
-              gsap.to(inner, {
-                scale: 0.978,
-                y: -24,
-                opacity: 0.92,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: nextSec,
-                  start: 'top bottom',
-                  end: 'top 20%',
-                  scrub: 0.6,
-                },
-              });
-            }
-          });
-        });
-
-        // Tablet: lighter depth shift
-        mm.add('(min-width: 768px) and (max-width: 1023px)', () => {
-          const sections = Array.from(
-            document.querySelectorAll<HTMLElement>('.stack-section'),
-          );
-          sections.forEach((sec, idx) => {
-            const inner = sec.querySelector<HTMLElement>('.stack-inner');
-            if (!inner || idx >= sections.length - 1) return;
-            gsap.to(inner, {
-              scale: 0.99,
-              y: -12,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: sections[idx + 1],
-                start: 'top bottom',
-                end: 'top 30%',
-                scrub: 0.5,
-              },
-            });
-          });
-        });
+    const resetDeckVars = () => {
+      sections.forEach((sec, idx) => {
+        sec.style.setProperty('--stack-enter-y', '0px');
+        const inner = inners[idx];
+        if (inner) {
+          inner.style.setProperty('--stack-recede-y', '0px');
+          inner.style.setProperty('--stack-recede-scale', '1');
+          inner.style.setProperty('--stack-recede-opacity', '1');
+        }
       });
+    };
 
-      window.setTimeout(() => {
-        ScrollTrigger.refresh();
-      }, 200);
+    let deckObserver: IntersectionObserver | null = null;
+    let deckRaf: number | null = null;
+    const activeDeckIndices = new Set<number>();
+
+    const updateDeck = () => {
+      deckRaf = null;
+      if (sections.length === 0) return;
+
+      const vh = window.innerHeight || 1;
+      const vw = window.innerWidth || 1024;
+      const isDesktop = vw >= 1024;
+      const isTablet = vw >= 768 && vw < 1024;
+
+      const maxEnterY = isDesktop ? 24 : isTablet ? 16 : 10;
+      const maxRecedeY = isDesktop ? 20 : isTablet ? 10 : 0;
+      const maxScaleDrop = isDesktop ? 0.025 : isTablet ? 0.012 : 0; // scale(0.975) on desktop
+      const maxDimDrop = isDesktop ? 0.1 : isTablet ? 0.06 : 0;
+
+      sections.forEach((sec, idx) => {
+        // Incoming section glides smoothly upward with cubic-bezier(0.22, 1, 0.36, 1)
+        if (idx > 0 && activeDeckIndices.has(idx)) {
+          const rect = sec.getBoundingClientRect();
+          const rawEnter = (vh * 1.02 - rect.top) / (vh * 0.52);
+          const easedEnter = easeAgencyCurve(rawEnter);
+          const enterY = (1 - easedEnter) * maxEnterY;
+          sec.style.setProperty('--stack-enter-y', `${enterY.toFixed(2)}px`);
+        } else if (idx > 0) {
+          const rect = sec.getBoundingClientRect();
+          const settledY = rect.top <= vh * 0.5 ? 0 : maxEnterY;
+          sec.style.setProperty('--stack-enter-y', `${settledY.toFixed(2)}px`);
+        }
+
+        // Receding section scales gently to 0.975 & dims slightly as next section overlaps it
+        const inner = inners[idx];
+        const nextSec = sections[idx + 1];
+        if (!inner || !nextSec) return;
+
+        if (!isDesktop && !isTablet) {
+          inner.style.setProperty('--stack-recede-y', '0px');
+          inner.style.setProperty('--stack-recede-scale', '1');
+          inner.style.setProperty('--stack-recede-opacity', '1');
+          return;
+        }
+
+        const nextRect = nextSec.getBoundingClientRect();
+        const rawOverlap = (vh - nextRect.top) / (vh * 0.85);
+        const easedOverlap = easeAgencyCurve(rawOverlap);
+
+        const recedeY = -easedOverlap * maxRecedeY;
+        const recedeScale = 1 - easedOverlap * maxScaleDrop;
+        const recedeOpacity = 1 - easedOverlap * maxDimDrop;
+
+        inner.style.setProperty('--stack-recede-y', `${recedeY.toFixed(2)}px`);
+        inner.style.setProperty(
+          '--stack-recede-scale',
+          recedeScale.toFixed(4),
+        );
+        inner.style.setProperty(
+          '--stack-recede-opacity',
+          recedeOpacity.toFixed(3),
+        );
+      });
+    };
+
+    const scheduleDeck = () => {
+      if (deckRaf === null) {
+        deckRaf = window.requestAnimationFrame(updateDeck);
+      }
+    };
+
+    if (prefersReduced) {
+      resetDeckVars();
+    } else if (sections.length > 0) {
+      if (typeof IntersectionObserver !== 'undefined') {
+        deckObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const idx = sections.indexOf(entry.target as HTMLElement);
+              if (idx < 0) return;
+              if (entry.isIntersecting) {
+                activeDeckIndices.add(idx);
+              } else {
+                activeDeckIndices.delete(idx);
+              }
+            });
+            scheduleDeck();
+          },
+          {rootMargin: '25% 0px 25% 0px', threshold: 0},
+        );
+        sections.forEach((sec, idx) => {
+          activeDeckIndices.add(idx);
+          deckObserver?.observe(sec);
+        });
+      } else {
+        sections.forEach((_, idx) => activeDeckIndices.add(idx));
+      }
+
+      updateDeck();
+      window.addEventListener('scroll', scheduleDeck, {passive: true});
+      window.addEventListener('resize', scheduleDeck, {passive: true});
     }
 
     /* ---------- 3. Desktop-Only Mouse-Responsive 3D Hero Depth ---------- */
@@ -238,9 +303,12 @@ export function useAgencyMotion(dependencyKey: string) {
 
     return () => {
       revealObserver?.disconnect();
+      deckObserver?.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
-      gsapCtx?.revert();
+      if (deckRaf !== null) window.cancelAnimationFrame(deckRaf);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleDeck);
+      window.removeEventListener('resize', scheduleDeck);
       if (heroSection) {
         heroSection.removeEventListener('mousemove', handleMouseMove);
         heroSection.removeEventListener('mouseleave', handleMouseLeave);
@@ -742,12 +810,15 @@ export function useServicesSectionMotion() {
     const section = document.getElementById('services');
     if (!section) return;
 
-    const header = section.querySelector<HTMLElement>('[data-service-reveal="header"]');
+    const headerWrap = section.querySelector<HTMLElement>('[data-services-header]');
+    const headerItems = headerWrap
+      ? Array.from(headerWrap.querySelectorAll<HTMLElement>('[data-services-header-item]'))
+      : [];
     const cards = Array.from(
       section.querySelectorAll<HTMLElement>('[data-service-reveal="card"]'),
     );
     const cta = section.querySelector<HTMLElement>('[data-service-reveal="cta"]');
-    const allTargets = [header, ...cards, cta].filter(
+    const allTargets = [...cards, cta].filter(
       (el): el is HTMLElement => el !== null,
     );
 
@@ -756,6 +827,14 @@ export function useServicesSectionMotion() {
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const markHeaderSettled = () => {
+      headerItems.forEach((item) => {
+        item.classList.add('is-services-header-visible', 'is-services-header-settled');
+        item.style.animationDelay = '';
+        item.style.willChange = 'auto';
+      });
+    };
+
     const markSettled = (el: HTMLElement) => {
       el.classList.add('is-service-visible', 'is-service-settled');
       el.style.animationDelay = '';
@@ -763,11 +842,33 @@ export function useServicesSectionMotion() {
     };
 
     if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      markHeaderSettled();
       allTargets.forEach(markSettled);
       return;
     }
 
     const timers: number[] = [];
+    let headerRevealed = false;
+
+    const triggerHeaderReveal = () => {
+      if (headerRevealed || !headerWrap) return;
+      headerRevealed = true;
+      observer.unobserve(headerWrap);
+
+      let maxDelay = 0;
+      headerItems.forEach((item, i) => {
+        const delayMs = i * 70;
+        if (delayMs > maxDelay) maxDelay = delayMs;
+        item.style.animationDelay = delayMs > 0 ? `${delayMs}ms` : '';
+        item.classList.add('is-services-header-visible');
+      });
+
+      const t = window.setTimeout(() => {
+        markHeaderSettled();
+      }, maxDelay + 580);
+      timers.push(t);
+    };
+
     const triggerReveal = (el: HTMLElement, staggerIdx: number) => {
       if (el.classList.contains('is-service-visible')) return;
       const delayMs = staggerIdx > 0 ? Math.min(staggerIdx, 6) * 65 : 0;
@@ -786,6 +887,10 @@ export function useServicesSectionMotion() {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const el = entry.target as HTMLElement;
+          if (el === headerWrap) {
+            triggerHeaderReveal();
+            return;
+          }
           const cardIdx = cards.indexOf(el);
           const idx = cardIdx >= 0 ? cardIdx : el === cta ? 2 : 0;
           triggerReveal(el, idx);
@@ -794,11 +899,22 @@ export function useServicesSectionMotion() {
       {threshold: 0.12, rootMargin: '0px 0px -8% 0px'},
     );
 
+    if (headerWrap) observer.observe(headerWrap);
     allTargets.forEach((el) => observer.observe(el));
 
     const revealPassedOrHash = () => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
-      const isServicesHash = window.location.hash === '#services';
+      const isServicesHash =
+        window.location.hash === '#services' ||
+        window.location.hash === '#services-title';
+
+      if (headerWrap && !headerRevealed) {
+        const hRect = headerWrap.getBoundingClientRect();
+        if (hRect.bottom < 0 || (isServicesHash && hRect.top < vh * 1.05)) {
+          triggerHeaderReveal();
+        }
+      }
+
       allTargets.forEach((el) => {
         if (el.classList.contains('is-service-visible')) return;
         const rect = el.getBoundingClientRect();
@@ -811,6 +927,33 @@ export function useServicesSectionMotion() {
 
     revealPassedOrHash();
     window.addEventListener('hashchange', revealPassedOrHash, {passive: true});
+
+    /* Subtle scroll-linked depth (±3.5px via rAF) on Services header */
+    let headerScrollRaf: number | null = null;
+    const applyHeaderDepth = () => {
+      headerScrollRaf = null;
+      if (!headerWrap) return;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const raw = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh * 0.85 + rect.height * 0.5);
+      const clamped = Math.max(-1, Math.min(1, raw));
+      headerWrap.style.setProperty(
+        '--services-header-depth-y',
+        `${(clamped * 3.5).toFixed(2)}px`,
+      );
+    };
+
+    const scheduleHeaderDepth = () => {
+      if (headerScrollRaf === null) {
+        headerScrollRaf = window.requestAnimationFrame(applyHeaderDepth);
+      }
+    };
+
+    if (headerWrap) {
+      applyHeaderDepth();
+      window.addEventListener('scroll', scheduleHeaderDepth, {passive: true});
+      window.addEventListener('resize', scheduleHeaderDepth, {passive: true});
+    }
 
     /* Subtle pointer-tracked spotlight (--sx, --sy) */
     const hasFinePointer =
@@ -849,6 +992,9 @@ export function useServicesSectionMotion() {
     return () => {
       observer.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
+      if (headerScrollRaf !== null) window.cancelAnimationFrame(headerScrollRaf);
+      window.removeEventListener('scroll', scheduleHeaderDepth);
+      window.removeEventListener('resize', scheduleHeaderDepth);
       window.removeEventListener('hashchange', revealPassedOrHash);
       cleanupPointer.forEach((fn) => fn());
     };
@@ -1000,7 +1146,7 @@ export function useAboutSectionMotion() {
           if (!entry.isIntersecting) return;
           const el = entry.target as HTMLElement;
           const factIdx = facts.indexOf(el);
-          triggerReveal(el, factIdx >= 0 ? factIdx + 1 : 0);
+          triggerReveal(el, factIdx >= 0 ? factIdx : 0);
         });
       },
       {threshold: 0.14, rootMargin: '0px 0px -8% 0px'},
@@ -1018,7 +1164,7 @@ export function useAboutSectionMotion() {
         const rect = el.getBoundingClientRect();
         if (rect.bottom < 0 || (isAboutHash && rect.top < vh * 1.05)) {
           const factIdx = facts.indexOf(el);
-          triggerReveal(el, factIdx >= 0 ? factIdx + 1 : 0);
+          triggerReveal(el, factIdx >= 0 ? factIdx : 0);
         }
       });
     };
@@ -1026,12 +1172,450 @@ export function useAboutSectionMotion() {
     revealPassedOrHash();
     window.addEventListener('hashchange', revealPassedOrHash, {passive: true});
 
+    /* ---------- Subtle Scroll-Linked Depth (±3.5px to ±5.5px via rAF) ---------- */
+    let scrollRaf: number | null = null;
+    const depthWeights = [3.5, 5.5, -3.5];
+
+    const applyScrollDepth = () => {
+      scrollRaf = null;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const raw = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh * 0.85 + rect.height * 0.5);
+      const clamped = Math.max(-1, Math.min(1, raw));
+      facts.forEach((card, idx) => {
+        const shift = depthWeights[idx % depthWeights.length] ?? 3.5;
+        card.style.setProperty('--about-depth-y', `${(clamped * shift).toFixed(2)}px`);
+      });
+    };
+
+    const scheduleDepth = () => {
+      if (scrollRaf === null) {
+        scrollRaf = window.requestAnimationFrame(applyScrollDepth);
+      }
+    };
+
+    applyScrollDepth();
+    window.addEventListener('scroll', scheduleDepth, {passive: true});
+    window.addEventListener('resize', scheduleDepth, {passive: true});
+
+    /* ---------- Cursor-Tracked Radial Spotlight (--mx, --my) ---------- */
+    const hasFinePointer =
+      window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const cleanupPointer: Array<() => void> = [];
+    if (hasFinePointer) {
+      facts.forEach((card) => {
+        let pRaf: number | null = null;
+        let mx = 50;
+        let my = 50;
+
+        const commit = () => {
+          pRaf = null;
+          card.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+          card.style.setProperty('--my', `${my.toFixed(1)}%`);
+        };
+
+        const onMove = (e: PointerEvent) => {
+          const rect = card.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          mx = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          my = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          if (pRaf === null) pRaf = window.requestAnimationFrame(commit);
+        };
+
+        card.addEventListener('pointermove', onMove, {passive: true});
+        cleanupPointer.push(() => {
+          if (pRaf !== null) window.cancelAnimationFrame(pRaf);
+          card.removeEventListener('pointermove', onMove);
+        });
+      });
+    }
+
     return () => {
       observer.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
+      if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
+      window.removeEventListener('scroll', scheduleDepth);
+      window.removeEventListener('resize', scheduleDepth);
       window.removeEventListener('hashchange', revealPassedOrHash);
+      cleanupPointer.forEach((fn) => fn());
     };
   }, []);
 }
 
+export function useDelugeCardMotion() {
+  useEffect(() => {
+    const hero = document.getElementById('top');
+    const card = hero?.querySelector<HTMLElement>('[data-deluge-card]');
+    if (!hero || !card) return;
 
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const markSettled = () => {
+      card.classList.add('is-deluge-visible', 'is-deluge-settled');
+      card.style.animationDelay = '';
+      card.style.willChange = 'auto';
+    };
+
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      markSettled();
+      return;
+    }
+
+    /* ---------- 1. One-shot Entrance + Anchor-Jump Safety ---------- */
+    let settleTimer: number | null = null;
+    const triggerReveal = () => {
+      if (card.classList.contains('is-deluge-visible')) return;
+      card.style.animationDelay = '120ms';
+      card.classList.add('is-deluge-visible');
+      observer.unobserve(card);
+
+      settleTimer = window.setTimeout(() => {
+        markSettled();
+      }, 760);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          triggerReveal();
+        });
+      },
+      {threshold: 0.12, rootMargin: '0px 0px -6% 0px'},
+    );
+
+    observer.observe(card);
+
+    const revealPassedOrHash = () => {
+      if (card.classList.contains('is-deluge-visible')) return;
+      const rect = card.getBoundingClientRect();
+      const hasHash = Boolean(window.location.hash && window.location.hash !== '#top');
+      if (rect.bottom < 0 || hasHash) {
+        markSettled();
+        observer.unobserve(card);
+      }
+    };
+
+    revealPassedOrHash();
+    window.addEventListener('hashchange', revealPassedOrHash, {passive: true});
+
+    /* ---------- 2. Subtle Scroll-Linked Depth (±5px via rAF) ---------- */
+    let scrollRaf: number | null = null;
+    const applyScrollDepth = () => {
+      scrollRaf = null;
+      const rect = hero.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const raw = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh * 0.85 + rect.height * 0.5);
+      const clamped = Math.max(-1, Math.min(1, raw));
+      card.style.setProperty('--deluge-depth-y', `${(clamped * 5).toFixed(2)}px`);
+    };
+
+    const scheduleDepth = () => {
+      if (scrollRaf === null) {
+        scrollRaf = window.requestAnimationFrame(applyScrollDepth);
+      }
+    };
+
+    applyScrollDepth();
+    window.addEventListener('scroll', scheduleDepth, {passive: true});
+    window.addEventListener('resize', scheduleDepth, {passive: true});
+
+    /* ---------- 3. Cursor-Tracked Radial Spotlight (--mx, --my) + Gentle Tilt ---------- */
+    const hasFinePointer =
+      window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    let pRaf: number | null = null;
+    let mx = 50;
+    let my = 50;
+    let tiltX = 0;
+    let tiltY = 0;
+
+    const commitPointer = () => {
+      pRaf = null;
+      card.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+      card.style.setProperty('--my', `${my.toFixed(1)}%`);
+      card.style.setProperty('--deluge-tilt-x', `${tiltX.toFixed(2)}deg`);
+      card.style.setProperty('--deluge-tilt-y', `${tiltY.toFixed(2)}deg`);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const rect = card.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      mx = relX * 100;
+      my = relY * 100;
+      tiltX = (0.5 - relY) * 4.5;
+      tiltY = (relX - 0.5) * 4.5;
+      if (pRaf === null) pRaf = window.requestAnimationFrame(commitPointer);
+    };
+
+    const onLeave = () => {
+      tiltX = 0;
+      tiltY = 0;
+      if (pRaf === null) pRaf = window.requestAnimationFrame(commitPointer);
+    };
+
+    if (hasFinePointer) {
+      card.addEventListener('pointermove', onMove, {passive: true});
+      card.addEventListener('pointerleave', onLeave, {passive: true});
+    }
+
+    return () => {
+      observer.disconnect();
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
+      if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
+      if (pRaf !== null) window.cancelAnimationFrame(pRaf);
+      window.removeEventListener('scroll', scheduleDepth);
+      window.removeEventListener('resize', scheduleDepth);
+      window.removeEventListener('hashchange', revealPassedOrHash);
+      if (hasFinePointer) {
+        card.removeEventListener('pointermove', onMove);
+        card.removeEventListener('pointerleave', onLeave);
+      }
+    };
+  }, []);
+}
+
+export function useSolutionsHeaderMotion() {
+  useEffect(() => {
+    const section = document.getElementById('solutions');
+    if (!section) return;
+
+    const headerWrap = section.querySelector<HTMLElement>('[data-solutions-header]');
+    const headerItems = headerWrap
+      ? Array.from(
+          headerWrap.querySelectorAll<HTMLElement>('[data-solutions-header-item]'),
+        )
+      : [];
+    const cards = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-solution-reveal="card"]'),
+    );
+    const cta = section.querySelector<HTMLElement>('[data-solution-reveal="cta"]');
+    const contentTargets = [...cards, cta].filter(
+      (el): el is HTMLElement => el !== null,
+    );
+
+    if (!headerWrap && contentTargets.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const markHeaderSettled = () => {
+      headerItems.forEach((item) => {
+        item.classList.add('is-solutions-header-visible', 'is-solutions-header-settled');
+        item.style.animationDelay = '';
+        item.style.willChange = 'auto';
+      });
+    };
+
+    const markContentSettled = (el: HTMLElement) => {
+      el.classList.add('is-solution-visible', 'is-solution-settled');
+      el.style.animationDelay = '';
+      el.style.willChange = 'auto';
+    };
+
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      markHeaderSettled();
+      contentTargets.forEach(markContentSettled);
+      return;
+    }
+
+    const settleTimers: number[] = [];
+
+    /* ---------- 1. Solutions Header Reveal (unchanged) ---------- */
+    let headerRevealed = false;
+    const triggerHeaderReveal = () => {
+      if (headerRevealed || !headerWrap) return;
+      headerRevealed = true;
+      headerObserver?.unobserve(headerWrap);
+
+      let maxDelay = 0;
+      headerItems.forEach((item, i) => {
+        const delayMs = i * 80;
+        if (delayMs > maxDelay) maxDelay = delayMs;
+        item.style.animationDelay = delayMs > 0 ? `${delayMs}ms` : '';
+        item.classList.add('is-solutions-header-visible');
+      });
+
+      settleTimers.push(
+        window.setTimeout(() => {
+          markHeaderSettled();
+        }, maxDelay + 660),
+      );
+    };
+
+    const headerObserver = headerWrap
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              triggerHeaderReveal();
+            });
+          },
+          {threshold: 0.35, rootMargin: '0px 0px -12% 0px'},
+        )
+      : null;
+
+    if (headerWrap && headerObserver) {
+      headerObserver.observe(headerWrap);
+    }
+
+    /* ---------- 2. Solutions Cards & CTA Staggered Reveal ---------- */
+    const triggerContentReveal = (el: HTMLElement, staggerIdx: number) => {
+      if (el.classList.contains('is-solution-visible')) return;
+      const delayMs = staggerIdx > 0 ? staggerIdx * 75 : 0;
+      el.style.animationDelay = delayMs > 0 ? `${delayMs}ms` : '';
+      el.classList.add('is-solution-visible');
+      cardObserver.unobserve(el);
+
+      settleTimers.push(
+        window.setTimeout(() => {
+          markContentSettled(el);
+        }, delayMs + 660),
+      );
+    };
+
+    const cardObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          const cardIdx = cards.indexOf(el);
+          triggerContentReveal(el, cardIdx >= 0 ? cardIdx : el === cta ? 2 : 0);
+        });
+      },
+      {threshold: 0.14, rootMargin: '0px 0px -8% 0px'},
+    );
+
+    contentTargets.forEach((el) => cardObserver.observe(el));
+
+    /* ---------- Anchor-Jump & Deep-Reload Safety ---------- */
+    const revealPassedOrHash = () => {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const isSolutionsHash =
+        window.location.hash === '#solutions' ||
+        window.location.hash === '#solutions-title';
+
+      if (!headerRevealed && headerWrap) {
+        const rect = headerWrap.getBoundingClientRect();
+        if (rect.bottom < 0 || (isSolutionsHash && rect.top < vh * 1.05)) {
+          triggerHeaderReveal();
+        }
+      }
+
+      contentTargets.forEach((el) => {
+        if (el.classList.contains('is-solution-visible')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < 0 || (isSolutionsHash && rect.top < vh * 1.05)) {
+          const cardIdx = cards.indexOf(el);
+          triggerContentReveal(el, cardIdx >= 0 ? cardIdx : 0);
+        }
+      });
+    };
+
+    revealPassedOrHash();
+    window.addEventListener('hashchange', revealPassedOrHash, {passive: true});
+
+    /* ---------- 3. Subtle Scroll-Linked Depth (±3.5px to ±5.5px via rAF) ---------- */
+    let scrollRaf: number | null = null;
+    const depthWeights = [3.5, 5.5, 4.0, -4.0, -5.5, -3.5];
+
+    const applyDepth = () => {
+      scrollRaf = null;
+      const vh = window.innerHeight || 1;
+
+      if (headerWrap) {
+        const headerRect = headerWrap.getBoundingClientRect();
+        const headerRaw =
+          (vh * 0.5 - (headerRect.top + headerRect.height * 0.5)) / (vh * 0.65);
+        const headerClamped = Math.max(-1, Math.min(1, headerRaw));
+        headerWrap.style.setProperty(
+          '--solutions-header-depth-y',
+          `${(headerClamped * 6).toFixed(2)}px`,
+        );
+      }
+
+      if (cards.length > 0) {
+        const sectionRect = section.getBoundingClientRect();
+        const rawProgress =
+          (vh * 0.5 - (sectionRect.top + sectionRect.height * 0.5)) /
+          (vh * 0.85 + sectionRect.height * 0.5);
+        const clamped = Math.max(-1, Math.min(1, rawProgress));
+        cards.forEach((card, idx) => {
+          const maxShift = depthWeights[idx % depthWeights.length] ?? 4;
+          card.style.setProperty(
+            '--solution-depth-y',
+            `${(clamped * maxShift).toFixed(2)}px`,
+          );
+        });
+      }
+    };
+
+    const scheduleDepth = () => {
+      if (scrollRaf === null) {
+        scrollRaf = window.requestAnimationFrame(applyDepth);
+      }
+    };
+
+    applyDepth();
+    window.addEventListener('scroll', scheduleDepth, {passive: true});
+    window.addEventListener('resize', scheduleDepth, {passive: true});
+
+    /* ---------- 4. Cursor-Tracked Radial Spotlight (--mx, --my) ---------- */
+    const hasFinePointer =
+      window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const cleanupPointer: Array<() => void> = [];
+
+    if (hasFinePointer) {
+      cards.forEach((card) => {
+        let pRaf: number | null = null;
+        let nextX = 50;
+        let nextY = 50;
+
+        const commit = () => {
+          pRaf = null;
+          card.style.setProperty('--mx', `${nextX.toFixed(1)}%`);
+          card.style.setProperty('--my', `${nextY.toFixed(1)}%`);
+        };
+
+        const onMove = (e: PointerEvent) => {
+          const rect = card.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+          const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+          nextX = relX * 100;
+          nextY = relY * 100;
+          if (pRaf === null) pRaf = window.requestAnimationFrame(commit);
+        };
+
+        card.addEventListener('pointermove', onMove, {passive: true});
+        cleanupPointer.push(() => {
+          if (pRaf !== null) window.cancelAnimationFrame(pRaf);
+          card.removeEventListener('pointermove', onMove);
+        });
+      });
+    }
+
+    return () => {
+      headerObserver?.disconnect();
+      cardObserver.disconnect();
+      settleTimers.forEach((id) => window.clearTimeout(id));
+      if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
+      window.removeEventListener('scroll', scheduleDepth);
+      window.removeEventListener('resize', scheduleDepth);
+      window.removeEventListener('hashchange', revealPassedOrHash);
+      cleanupPointer.forEach((fn) => fn());
+    };
+  }, []);
+}
